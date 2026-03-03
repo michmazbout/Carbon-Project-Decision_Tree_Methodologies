@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VM0047 ARR Methodology Navigator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #1a3a2a;
+    --moss: #2d5a3d;
+    --leaf: #4a8c5c;
+    --sage: #7ab68a;
+    --mist: #b8d4bf;
+    --cream: #f5f0e8;
+    --paper: #faf7f2;
+    --bark: #8b6914;
+    --amber: #c4922a;
+    --gold: #e8b84b;
+    --warning: #c4592a;
+    --ink: #1c1c1c;
+    --mid: #5a6b61;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Instrument Sans', sans-serif;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 10% 20%, rgba(74,140,92,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 90% 80%, rgba(26,58,42,0.06) 0%, transparent 60%),
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%234a8c5c' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header { background: var(--forest); color: var(--cream); padding: 32px 40px 28px; position: relative; overflow: hidden; }
+  header::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 40px; background: var(--paper); clip-path: ellipse(55% 100% at 50% 100%); }
+  .header-inner { max-width: 1000px; margin: 0 auto; position: relative; z-index: 1; }
+  .methodology-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); padding: 5px 14px; border-radius: 20px; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: var(--gold); margin-bottom: 16px; }
+  .methodology-badge::before { content: '●'; color: var(--sage); font-size: 8px; }
+  header h1 { font-family: 'DM Serif Display', serif; font-size: clamp(26px, 4vw, 40px); line-height: 1.15; margin-bottom: 10px; color: #fff; }
+  header h1 em { color: var(--gold); font-style: italic; }
+  header p { font-size: 14px; color: var(--mist); max-width: 560px; line-height: 1.6; }
+
+  .progress-container { max-width: 900px; margin: 32px auto 0; padding: 0 24px; position: relative; z-index: 1; }
+  .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .progress-label { font-size: 12px; font-family: 'DM Mono', monospace; color: var(--mid); letter-spacing: 0.06em; }
+  .progress-count { font-size: 12px; font-family: 'DM Mono', monospace; color: var(--leaf); font-weight: 500; }
+  .progress-track { height: 6px; background: var(--mist); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--leaf), var(--gold)); border-radius: 3px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); width: 0%; }
+
+  .phase-nav { max-width: 900px; margin: 24px auto 0; padding: 0 24px; display: flex; gap: 6px; flex-wrap: wrap; position: relative; z-index: 1; }
+  .phase-tab { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-family: 'DM Mono', monospace; border: 1.5px solid var(--mist); background: transparent; color: var(--mid); cursor: default; transition: all 0.3s; letter-spacing: 0.04em; }
+  .phase-tab.active { background: var(--forest); border-color: var(--forest); color: var(--gold); }
+  .phase-tab.completed { background: var(--leaf); border-color: var(--leaf); color: #fff; }
+  .phase-tab.completed::before { content: '✓ '; }
+
+  .main { max-width: 900px; margin: 0 auto; padding: 32px 24px 80px; position: relative; z-index: 1; }
+
+  .card { background: #fff; border-radius: 16px; border: 1.5px solid rgba(74,140,92,0.15); box-shadow: 0 4px 24px rgba(26,58,42,0.08), 0 1px 4px rgba(0,0,0,0.04); overflow: hidden; animation: cardIn 0.4s cubic-bezier(0.4,0,0.2,1); }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .card-header { padding: 28px 32px 20px; border-bottom: 1.5px solid rgba(74,140,92,0.1); display: flex; gap: 16px; align-items: flex-start; }
+  .step-icon { width: 44px; height: 44px; background: var(--forest); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .step-meta { flex: 1; }
+  .step-category { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: var(--leaf); text-transform: uppercase; margin-bottom: 6px; }
+  .step-title { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--forest); line-height: 1.25; margin-bottom: 6px; }
+  .step-ref { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--mid); background: var(--cream); display: inline-block; padding: 2px 10px; border-radius: 10px; }
+  .card-body { padding: 28px 32px; }
+
+  .question-text { font-size: 17px; font-weight: 600; color: var(--forest); margin-bottom: 10px; line-height: 1.5; }
+  .question-explanation { font-size: 14px; color: var(--mid); line-height: 1.7; margin-bottom: 24px; padding: 14px 18px; background: rgba(184,212,191,0.2); border-left: 3px solid var(--sage); border-radius: 0 8px 8px 0; }
+  .question-explanation strong { color: var(--forest); font-weight: 600; }
+  .question-explanation .jargon { border-bottom: 1px dashed var(--sage); cursor: help; }
+
+  .choices { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+  .choice-btn { background: var(--paper); border: 1.5px solid rgba(74,140,92,0.2); border-radius: 10px; padding: 14px 20px; text-align: left; cursor: pointer; transition: all 0.25s; display: flex; align-items: flex-start; gap: 14px; font-family: 'Instrument Sans', sans-serif; }
+  .choice-btn:hover { background: rgba(74,140,92,0.06); border-color: var(--leaf); transform: translateX(4px); }
+  .choice-btn.selected { background: rgba(74,140,92,0.1); border-color: var(--leaf); }
+  .choice-btn.danger:hover, .choice-btn.danger.selected { background: rgba(196,89,42,0.07); border-color: var(--warning); }
+  .choice-letter { width: 26px; height: 26px; background: var(--forest); color: var(--gold); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; flex-shrink: 0; margin-top: 1px; }
+  .choice-btn.danger .choice-letter { background: var(--warning); color: #fff; }
+  .choice-content .choice-label { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 3px; }
+  .choice-content .choice-desc { font-size: 13px; color: var(--mid); line-height: 1.5; }
+
+  .requirement-box { background: linear-gradient(135deg, rgba(26,58,42,0.04), rgba(74,140,92,0.06)); border: 1.5px solid rgba(74,140,92,0.2); border-radius: 12px; padding: 20px 24px; margin-bottom: 20px; }
+  .requirement-box h4 { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: var(--leaf); text-transform: uppercase; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .requirement-box h4::before { content: ''; display: inline-block; width: 20px; height: 2px; background: var(--leaf); }
+  .req-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .req-list li { display: flex; gap: 10px; font-size: 14px; color: var(--ink); line-height: 1.55; }
+  .req-list li::before { content: '→'; color: var(--sage); font-family: 'DM Mono', monospace; flex-shrink: 0; margin-top: 1px; }
+
+  .warning-box { background: rgba(196,89,42,0.06); border: 1.5px solid rgba(196,89,42,0.25); border-radius: 12px; padding: 16px 20px; margin-bottom: 20px; display: flex; gap: 12px; align-items: flex-start; }
+  .warning-icon { font-size: 18px; flex-shrink: 0; }
+  .warning-text { font-size: 13px; color: #7a3218; line-height: 1.6; }
+  .warning-text strong { font-weight: 600; color: var(--warning); }
+
+  .info-box { background: rgba(232,184,75,0.08); border: 1.5px solid rgba(232,184,75,0.3); border-radius: 12px; padding: 16px 20px; margin-bottom: 20px; display: flex; gap: 12px; }
+  .info-text { font-size: 13px; color: #5a4a1a; line-height: 1.6; }
+
+  .checklist { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+  .checklist li { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; background: var(--paper); border-radius: 8px; border: 1.5px solid transparent; cursor: pointer; transition: all 0.2s; font-size: 14px; color: var(--ink); line-height: 1.5; }
+  .checklist li:hover { border-color: var(--mist); }
+  .checklist li.checked { background: rgba(74,140,92,0.06); border-color: rgba(74,140,92,0.2); }
+  .check-box { width: 20px; height: 20px; border: 2px solid var(--mist); border-radius: 5px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; transition: all 0.2s; margin-top: 1px; }
+  .checklist li.checked .check-box { background: var(--leaf); border-color: var(--leaf); color: white; }
+
+  .btn-continue { background: var(--forest); color: var(--gold); border: none; padding: 14px 32px; border-radius: 10px; font-family: 'Instrument Sans', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.25s; display: inline-flex; align-items: center; gap: 10px; letter-spacing: 0.02em; }
+  .btn-continue:hover { background: var(--moss); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(26,58,42,0.2); }
+  .btn-continue:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .btn-secondary { background: transparent; color: var(--mid); border: 1.5px solid var(--mist); padding: 12px 24px; border-radius: 10px; font-family: 'Instrument Sans', sans-serif; font-size: 14px; cursor: pointer; transition: all 0.2s; margin-right: 12px; }
+  .btn-secondary:hover { border-color: var(--mid); color: var(--ink); }
+  .btn-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .checklist-note { font-size: 12px; color: var(--mid); font-family: 'DM Mono', monospace; margin-bottom: 8px; font-style: italic; }
+
+  .breadcrumb { max-width: 900px; margin: 0 auto 16px; padding: 0 24px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; position: relative; z-index: 1; }
+  .bc-item { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--mid); }
+  .bc-item.current { color: var(--forest); font-weight: 500; }
+  .bc-sep { color: var(--mist); font-size: 10px; }
+
+  .stop-screen { background: rgba(196,89,42,0.05); border: 2px solid rgba(196,89,42,0.2); border-radius: 16px; padding: 40px 32px; text-align: center; }
+  .stop-screen .stop-icon { font-size: 48px; margin-bottom: 16px; }
+  .stop-screen h2 { font-family: 'DM Serif Display', serif; font-size: 26px; color: var(--warning); margin-bottom: 12px; }
+  .stop-screen p { font-size: 15px; color: var(--mid); max-width: 500px; margin: 0 auto 12px; line-height: 1.7; }
+  .stop-screen .stop-fix { font-size: 13px; color: #7a3218; background: rgba(196,89,42,0.06); border: 1px solid rgba(196,89,42,0.2); border-radius: 8px; padding: 12px 16px; max-width: 480px; margin: 0 auto 24px; text-align: left; line-height: 1.6; }
+
+  .success-screen { padding: 40px 32px; text-align: center; }
+  .success-icon { font-size: 56px; margin-bottom: 20px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  .success-screen h2 { font-family: 'DM Serif Display', serif; font-size: 30px; color: var(--forest); margin-bottom: 12px; }
+  .success-screen p { font-size: 15px; color: var(--mid); max-width: 500px; margin: 0 auto 28px; line-height: 1.7; }
+
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; text-align: left; }
+  @media (max-width: 600px) { .summary-grid { grid-template-columns: 1fr; } .card-header, .card-body { padding: 20px; } }
+  .summary-card { background: var(--paper); border: 1.5px solid rgba(74,140,92,0.15); border-radius: 10px; padding: 14px 16px; }
+  .summary-card .sc-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--mid); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+  .summary-card .sc-value { font-size: 14px; color: var(--forest); font-weight: 600; line-height: 1.4; }
+
+  .path-history { margin-top: 24px; border-top: 1.5px solid rgba(74,140,92,0.1); padding-top: 20px; }
+  .path-history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .path-history h4 { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: var(--mid); text-transform: uppercase; margin-bottom: 0; }
+  .path-history-count { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--leaf); }
+  .path-history-scroll { max-height: 260px; overflow-y: auto; border: 1.5px solid rgba(74,140,92,0.1); border-radius: 8px; padding: 4px 0; scrollbar-width: thin; scrollbar-color: var(--mist) transparent; }
+  .path-history-scroll::-webkit-scrollbar { width: 6px; }
+  .path-history-scroll::-webkit-scrollbar-track { background: transparent; }
+  .path-history-scroll::-webkit-scrollbar-thumb { background: var(--mist); border-radius: 3px; }
+  .path-history-scroll::-webkit-scrollbar-thumb:hover { background: var(--sage); }
+  .history-item { display: flex; gap: 10px; font-size: 13px; color: var(--mid); padding: 7px 12px; border-bottom: 1px solid rgba(74,140,92,0.07); line-height: 1.4; }
+  .history-item:last-child { border-bottom: none; }
+  .history-item .hi-step { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--sage); flex-shrink: 0; min-width: 28px; }
+
+  .tag { display: inline-block; background: rgba(74,140,92,0.1); color: var(--leaf); font-family: 'DM Mono', monospace; font-size: 10px; padding: 2px 8px; border-radius: 4px; margin-left: 6px; vertical-align: middle; }
+  .tag.new { background: rgba(232,184,75,0.15); color: var(--amber); }
+  .multi-select-note { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--mid); margin-bottom: 12px; letter-spacing: 0.04em; }
+  .formula-box { background: var(--forest); color: var(--gold); font-family: 'DM Mono', monospace; font-size: 13px; padding: 16px 20px; border-radius: 10px; margin-bottom: 16px; line-height: 1.8; }
+  .formula-box .f-label { font-size: 10px; color: var(--sage); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+
+  .plain-english { background: rgba(26,58,42,0.04); border: 1px solid rgba(74,140,92,0.15); border-radius: 8px; padding: 12px 16px; margin-top: 10px; font-size: 13px; color: var(--forest); line-height: 1.65; }
+  .plain-english::before { content: '💬 Plain English: '; font-weight: 700; color: var(--leaf); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="methodology-badge">VM0047 v1.1 — Verra VCS Standard</div>
+    <h1>ARR Methodology<br><em>Decision Navigator</em></h1>
+    <p>A step-by-step compliance guide for Afforestation, Reforestation &amp; Revegetation carbon projects. Every requirement explained in plain English — no carbon jargon assumed.</p>
+  </div>
+</header>
+
+<div class="progress-container">
+  <div class="progress-header">
+    <span class="progress-label">OVERALL PROGRESS</span>
+    <span class="progress-count" id="prog-count">Step 0</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="prog-fill"></div>
+  </div>
+</div>
+
+<div class="phase-nav" id="phase-nav"></div>
+<div class="breadcrumb" id="breadcrumb"></div>
+
+<div class="main">
+  <div id="step-container"></div>
+</div>
+
+<script>
+// ======================================================
+// VM0047 v1.1 DECISION TREE — FULLY CORRECTED + EXPANDED
+// All jargon explained from scratch, no assumptions
+// All methodology gaps filled, all bugs fixed
+// ======================================================
+
+const phases = [
+  { id: 'eligibility',     label: 'Eligibility' },
+  { id: 'baseline',        label: 'Baseline' },
+  { id: 'additionality',   label: 'Additionality' },
+  { id: 'quantification',  label: 'Quantification' },
+  { id: 'leakage',         label: 'Leakage' },
+  { id: 'monitoring',      label: 'Monitoring' },
+  { id: 'documentation',   label: 'Documentation' },
+];
+
+// ======================================================
+// STEPS DATA
+// ======================================================
+const steps = [
+
+  // ============================
+  // PHASE 1: ELIGIBILITY
+  // ============================
+  {
+    id: 'start',
+    phase: 'eligibility',
+    icon: '📅',
+    category: 'Eligibility — First Step',
+    title: 'Establish Your Project Start Date',
+    ref: 'Section 3.1 — Project Start Date Definition',
+    type: 'info_continue',
+    question: 'Before anything else: define the official "Project Start Date"',
+    explanation: `<strong>What is the Project Start Date?</strong> It is the date on which the very first physical project activity takes place on the ground — for example, the day the first tree seedling is planted, the first site preparation begins (e.g., ploughing, fencing), or the first seed is broadcast-sown. It is NOT the date you write the project document, sign a contract, or register with Verra.
+    <br><br>
+    <strong>Why does this matter so much?</strong> The entire 10-year land use history check (the next step) is counted backwards from this date. Every legal, financial, and carbon calculation in this methodology anchors to this single date. Get it wrong and every subsequent calculation is invalid.
+    <br><br>
+    <strong>Critical rule:</strong> You CANNOT retroactively register historical planting. If you planted trees 3 years ago and want to register them now, your project start date is 3 years ago — and you must prove the land was eligible on that date, not today.`,
+    requirements: [
+      'Record the exact date of first ground-level project activity (planting, site prep, seeding).',
+      'Keep photographic, GPS-stamped, and documentary evidence of this first activity.',
+      'If activities occurred on multiple plots on different dates, the project start date is the earliest date across all plots.',
+      'This date must be defensible to a third-party auditor (called a VVB — explained later).',
+    ],
+    info: '💡 Projects can be registered with Verra up to 2 years after the project start date without penalties, as long as the historical evidence is intact.',
+    next: 'land_history',
+    nextLabel: 'Project Start Date recorded — Check Land History →'
+  },
+
+  {
+    id: 'land_history',
+    phase: 'eligibility',
+    icon: '🌍',
+    category: 'Eligibility Criteria',
+    title: 'Project Area Land Use History',
+    ref: 'Section 3.1 — Eligibility Conditions',
+    type: 'choice',
+    question: 'What was the land used for during the 10 years before your Project Start Date?',
+    explanation: `<strong>Why 10 years?</strong> The methodology has a strict rule: to earn carbon credits for growing trees, the land must have been without a healthy native forest for at least the last 10 years before you started. This is called the "10-year rolling look-back period."
+    <br><br>
+    <strong>Why this rule exists:</strong> Without it, someone could chop down a forest, wait a little while, and then plant trees on the same land to earn carbon credits — which would be fraudulent. The 10-year window closes that loophole.
+    <br><br>
+    <strong>What counts as "native forest"?</strong> Under the VCS standard, a forest means land with at least 10–30% tree canopy cover (the exact % depends on what your country submitted to the UNFCCC, the UN climate body), trees that reach at least 2–5 metres height, and covering at least 0.05–1 hectare. If the land never met this definition, it was never "forest" for these purposes.
+    <br><br>
+    <strong>Pick the option that best describes the land going back to 10 years before your start date:</strong>`,
+    choices: [
+      { id: 'A', label: 'Non-forested for 10+ years', desc: 'The land has been farm fields, degraded pasture, bare land, scrub, or similar for at least the last 10 years. No forest canopy.', next: 'land_verification' },
+      { id: 'B', label: 'Degraded Forest', desc: 'There ARE trees, but the forest is severely thinned out, unhealthy, or understocked — AND no commercial timber has been harvested here in the last 10 years.', next: 'degraded_forest_rules', tag: 'v1.1 Update' },
+      { id: 'C', label: 'Cleared within the last 10 years', desc: 'A healthy native forest or native ecosystem was cut down, burned, or cleared at any point during the 10 years before your project start date.', next: 'stop_deforestation' },
+      { id: 'D', label: 'Healthy or managed forest', desc: 'The land currently has a healthy, closed-canopy forest, or it is a functioning timber plantation.', next: 'stop_forest' },
+    ]
+  },
+
+  {
+    id: 'degraded_forest_rules',
+    phase: 'eligibility',
+    icon: '🌿',
+    category: 'Eligibility Criteria — Degraded Forest Track',
+    title: 'Special Rules for Degraded Forest',
+    ref: 'Section 3.1 — Degraded Forest Eligibility (v1.1)',
+    type: 'info_continue',
+    question: 'Degraded forests have different carbon accounting rules — read carefully',
+    explanation: `<strong>What is a "degraded forest"?</strong> A degraded forest still has some trees but the ecosystem is severely damaged — for example, a once-lush jungle that has been heavily over-grazed by cattle, repeatedly burned, or stripped of most of its large trees by illegal logging, leaving only scrubby remnants. It looks like forest, but it is not functioning like one.
+    <br><br>
+    <strong>Why it's different for carbon accounting:</strong> Unlike bare land (which starts at zero carbon), a degraded forest already has <em>some</em> carbon stored in the surviving trees and soil. This means you do NOT get to claim credits for all the carbon you grow — you can only claim credit for the <em>increase above what was already there</em>.
+    <br><br>
+    <strong>The critical difference in practice:</strong> On bare land, your baseline carbon stock is near zero, so almost all the trees you plant count as new credits. On degraded forest, you must first measure all the existing trees, calculate their carbon, set that as your starting "baseline", and only claim credits for carbon grown above that line.`,
+    requirements: [
+      'Conduct a full baseline field inventory: measure every tree (trunk diameter, height, species) in sample plots BEFORE any project activities begin.',
+      'Calculate existing biomass using appropriate allometric equations (explained in the Quantification section).',
+      'Set this measured existing carbon stock as your "baseline carbon stock" — the line above which credits are earned.',
+      'Document with dated photographs and GPS records that the forest was in degraded condition at project start.',
+      'Prove no commercial timber harvest occurred in the last 10 years (concession records, government land records, or statutory declarations).',
+    ],
+    warning: 'If the degraded forest was commercially harvested for timber within the last 10 years, even partially, it is NOT eligible under VM0047. This is a hard stop.',
+    next: 'land_verification',
+    nextLabel: 'Understood — Proceed to Verify Land History →'
+  },
+
+  {
+    id: 'land_verification',
+    phase: 'eligibility',
+    icon: '🔍',
+    category: 'Eligibility Criteria',
+    title: 'Verifying Your Land Use History',
+    ref: 'Section 3.1.2 — Evidence Requirements',
+    type: 'info_continue',
+    question: 'How to gather and document evidence of the 10-year land history',
+    explanation: `You cannot simply state your land was non-forested for 10 years — you must <strong>prove it with documented evidence</strong> that a third-party auditor can independently verify. The gold standard is satellite imagery, because satellites have been recording Earth's surface since the 1970s and the historical record cannot be tampered with.
+    <br><br>
+    <strong>What "verified" means:</strong> An independent auditor (called a VVB — a Validation/Verification Body, essentially a licensed environmental auditing firm) will review all your evidence and must agree it demonstrates non-forest or degraded status. If they reject your evidence, the project fails at the first hurdle.`,
+    requirements: [
+      'Satellite imagery: Pull historical images from Google Earth Pro (free), Landsat (free via USGS Earth Explorer), or Sentinel-2 (free via Copernicus) covering each year for the 10 years before your start date. Export images with date stamps.',
+      'National data: Check if your country\'s forestry ministry or land registry has official land classification maps or national forest inventory data showing the area as non-forest.',
+      'Aerial photographs: Historical aerial surveys from national/regional mapping agencies (often available from government archives) can supplement satellite data.',
+      'If claiming Degraded Forest: Obtain official documents proving no commercial timber harvest — e.g., absence of logging concession records, statutory declarations from local government, community testimonies.',
+      'Store all evidence with clear date metadata; a folder of undated screenshots will not pass audit.',
+    ],
+    info: '📐 VCS Forest Definition: Your host country submitted a specific forest definition to the UNFCCC. Look up your country\'s National Communication or REDD+ submission at unfccc.int to find the exact minimum canopy cover %, minimum height, and minimum area thresholds that define "forest" in your context.',
+    next: 'land_type',
+    nextLabel: 'Evidence gathered — Confirm Activity Type →'
+  },
+
+  {
+    id: 'stop_deforestation',
+    phase: 'eligibility',
+    icon: '🚫',
+    category: 'STOP — Ineligible',
+    title: 'Project Not Eligible: Recent Deforestation',
+    ref: 'Section 3.1 — Eligibility Conditions',
+    type: 'stop',
+    message: 'This land does not qualify under VM0047.',
+    detail: 'The land was cleared of native ecosystems within 10 years of your project start date. VM0047 strictly prohibits crediting land where deforestation recently occurred, to prevent anyone profiting from a "chop-and-replant" scheme.',
+    fix: 'Options: (1) Wait until the 10-year anniversary of the clearing event has passed, then re-assess. (2) If the clearing date is uncertain, commission a forensic land use study using historical satellite imagery to establish the exact date. (3) Explore REDD+ methodologies if your goal is to protect remaining forest from future clearing.',
+  },
+
+  {
+    id: 'stop_forest',
+    phase: 'eligibility',
+    icon: '🚫',
+    category: 'STOP — Ineligible',
+    title: 'Project Not Eligible: Already a Healthy Forest',
+    ref: 'Section 3.1 — Eligibility Conditions',
+    type: 'stop',
+    message: 'Healthy or managed forest cannot earn ARR carbon credits.',
+    detail: 'VM0047 is specifically designed to create NEW carbon sinks by planting on non-forested land, or to restore SEVERELY degraded forests. If a healthy forest already exists, there is no "new" carbon being added — so no credits can be earned under this methodology.',
+    fix: 'Options: (1) If the forest is actively managed, consider Improved Forest Management (IFM) methodologies such as VM0012 or VM0010. (2) If you want to protect an existing forest from deforestation, look at REDD+ methodology VM0015. (3) Consult a Verra-accredited consultant to identify the right methodology for your specific land.',
+  },
+
+  {
+    id: 'land_type',
+    phase: 'eligibility',
+    icon: '🌱',
+    category: 'Eligibility Criteria',
+    title: 'What Type of Project Activity Is This?',
+    ref: 'Section 1.2 — Applicable Project Types',
+    type: 'choice',
+    question: 'Which best describes the primary activity you are undertaking on this land?',
+    explanation: `VM0047 covers three activity types, all beginning with the letters that give it the "ARR" name. The distinction matters because it affects which carbon pools you can include in your accounting (especially soil carbon) and how the end-state of the land is defined.
+    <br><br>
+    <strong>Plain English definitions:</strong>
+    <br>• <strong>Afforestation</strong> = creating a forest where one hasn't existed for a very long time (at least 50 years). Think: planting trees on land that has been agricultural fields or bare for generations.
+    <br>• <strong>Reforestation</strong> = bringing back a forest that existed historically but was lost or degraded more recently. The land was once forested, stopped being so, and you are restoring it.
+    <br>• <strong>Revegetation</strong> = restoring plant cover (grasses, shrubs, scattered trees) but NOT necessarily creating a closed-canopy forest. The end state doesn't meet the technical definition of a "forest." Example: restoring native grassland with scattered trees on a degraded hillside.`,
+    choices: [
+      { id: 'A', label: 'Afforestation (A)', desc: 'Land has NOT been forested for at least 50 years. You are creating a brand-new forest from scratch.', next: 'jurisdiction_check' },
+      { id: 'B', label: 'Reforestation (R)', desc: 'Land was historically forested but more recently lost its forest cover. You are bringing the forest back.', next: 'jurisdiction_check' },
+      { id: 'C', label: 'Revegetation (V)', desc: 'You are restoring non-forest vegetation — the final state will NOT be a closed-canopy forest (e.g., native grassland, savanna restoration, scattered shrubs/trees).', next: 'revegetation_note' },
+    ]
+  },
+
+  {
+    id: 'revegetation_note',
+    phase: 'eligibility',
+    icon: '🌾',
+    category: 'Eligibility — Revegetation Track',
+    title: 'Important Differences for Revegetation Projects',
+    ref: 'Section 1.2.3 — Revegetation Rules',
+    type: 'info_continue',
+    question: 'Revegetation projects have different rules on soil carbon and forest definitions',
+    explanation: `<strong>What makes revegetation different?</strong> Because the project is NOT creating a full forest, different rules apply to what carbon you can count.
+    <br><br>
+    <strong>1. Soil Organic Carbon (SOC) is more permissible.</strong> When trees are absent and vegetation is restored from bare/degraded land, soil carbon can increase significantly. Revegetation projects can include SOC as a credited carbon pool more freely than A/R projects, because the land disturbance involved is generally lower (no tree planting machinery compacting soil).
+    <br><br>
+    <strong>2. The "forest definition threshold" doesn't apply.</strong> You don't need to prove the end state meets any minimum canopy or tree height threshold — because you're not claiming to create a forest. However, you DO still need to clearly define and map the vegetation type you are targeting.
+    <br><br>
+    <strong>3. Species must be native and non-invasive.</strong> This is especially important in revegetation — introducing non-native species can destroy native ecosystems and immediately disqualifies the project under VCS AFOLU safeguards.`,
+    requirements: [
+      'Clearly define the target vegetation community (e.g., "native C4 grassland with <20% scattered Acacia trees") and map it in the Project Description.',
+      'Document why the end state does NOT meet the national forest definition thresholds.',
+      'Include Soil Organic Carbon (SOC) as a credited pool if it is a significant carbon sink — you must justify the decision either way.',
+      'Use only native, non-invasive species. Obtain a phytosanitary/botanical expert sign-off if any introduced species are used.',
+    ],
+    next: 'jurisdiction_check',
+    nextLabel: 'Understood — Proceed to Legal Checks →'
+  },
+
+  {
+    id: 'jurisdiction_check',
+    phase: 'eligibility',
+    icon: '📋',
+    category: 'Eligibility Criteria',
+    title: 'Legal & Jurisdictional Requirements',
+    ref: 'Section 3.2 — Jurisdictional Safeguards',
+    type: 'checklist',
+    question: 'Tick every item only when you have confirmed it — ALL must be checked to proceed',
+    explanation: `These are mandatory legal checks. Think of this as the "legal due diligence" stage. A single failure here can invalidate the entire project registration, even after years of tree planting.
+    <br><br>
+    <strong>What "confirmed" means:</strong> You should have written evidence for each item — not just a belief or assumption. Validators will ask to see documentation for each of these.`,
+    items: [
+      { id: 'j1', text: 'NOT in a legally protected area where planting is prohibited: Check national laws, national park gazettal orders, and protected area registries. Even if planting looks beneficial, it may violate conservation law in protected zones.' },
+      { id: 'j2', text: 'Legal right to operate on this land: You must hold one of the following — freehold title (you own it), a long-term lease (typically 20+ years minimum to cover the crediting period), or a signed, witnessed written agreement from the landowner authorising project activities.' },
+      { id: 'j3', text: 'No violation of national or local land-use laws: Some countries require environmental impact assessments (EIAs) before large-scale tree planting. Check with the national forestry or environment ministry whether permits are required for your scale.' },
+      { id: 'j4', text: 'FPIC obtained from indigenous and local communities: "Free, Prior and Informed Consent" means: (Free) no pressure or coercion; (Prior) consulted BEFORE activities begin, not after; (Informed) all impacts explained clearly in the local language. This is especially critical if indigenous peoples have customary rights to the land even without formal legal title.' },
+      { id: 'j5', text: 'No double-counting: The land, the carbon rights, or the project activities must NOT already be registered under another carbon standard (e.g., Gold Standard, CAR, ACR) or any national compliance scheme. Check Verra\'s project registry at registry.verra.org.' },
+      { id: 'j6', text: 'Host country forest definition identified: Go to unfccc.int and find your country\'s REDD+ submission or National Communication to identify the exact minimum canopy cover %, height, and area thresholds used to define "forest" in your country. Record these numbers in your Project Description.' },
+    ],
+    next: 'geographic_scope',
+    nextLabel: 'All confirmed — Define Project Boundary →'
+  },
+
+  {
+    id: 'geographic_scope',
+    phase: 'eligibility',
+    icon: '📐',
+    category: 'Eligibility Criteria',
+    title: 'Defining Your Project Boundary',
+    ref: 'Section 4.1 — Project Boundary Definition',
+    type: 'info_continue',
+    question: 'The project boundary is the geographic line that defines what is "in" your project and what is "out"',
+    explanation: `<strong>Why the boundary matters so much:</strong> Everything inside the boundary is your responsibility to measure, monitor, and account for. Everything outside is not. Draw the line too broadly and you are committing to monitor land you have no control over. Draw it too narrowly and you may miss emission sources that reduce your credits.
+    <br><br>
+    <strong>Think of it like a legal property boundary on a map,</strong> except instead of describing who owns the land, it describes which land generates (and is responsible for) carbon credits. The VVB auditor will physically visit the site and walk the boundary. If it doesn't match reality, the project fails.`,
+    requirements: [
+      'Draw the outer boundary around ALL areas where you will be planting or restoring vegetation. If you have 10 separate plots across a landscape, each plot is a separate polygon and all polygons together form your project boundary.',
+      'Use GPS to record boundary coordinates with at least 30-metre accuracy (ideally <5m with a good GPS device). Record coordinates in WGS84 format (the standard used by Google Maps).',
+      'Exclude any areas within the boundary that contain existing healthy forest — your boundary should only enclose eligible land. You must document any internal exclusions clearly.',
+      'Calculate total project area in hectares, to at least two decimal places (e.g., 342.78 ha).',
+      'Create a GIS shapefile (.shp) or KML/KMZ file (the format used by Google Earth) of all boundary polygons. This file MUST be submitted with the Project Description document.',
+    ],
+    warning: 'If your project has multiple separate plots: Each individual plot must independently qualify as eligible land. You cannot average eligibility across plots — if Plot 3 was deforested 5 years ago, that plot is excluded even if all other plots are eligible. Remove ineligible plots from your boundary entirely.',
+    next: 'quantification_approach',
+    nextLabel: 'Boundary defined — Choose Your Track →'
+  },
+
+  // ============================
+  // THE MASTER SPLIT: AREA vs CENSUS
+  // ============================
+  {
+    id: 'quantification_approach',
+    phase: 'baseline',
+    icon: '🛤️',
+    category: 'Critical Decision — Choose Your Track',
+    title: 'Area-Based vs Census-Based Approach',
+    ref: 'Section 4 — Quantification Approaches',
+    type: 'choice',
+    question: 'This is the single most important decision in the methodology — choose carefully',
+    explanation: `VM0047 has two completely different "tracks" for measuring how much carbon your project sequesters. Think of them as two different accounting systems. Once you choose, the baseline rules, additionality tests, measurement methods, and costs are all different.
+    <br><br>
+    <strong>🛰️ Area-Based Approach (Track A):</strong> Imagine hiring a satellite to watch your entire landscape from space. Instead of measuring every tree, you use satellite imagery to track how green your land becomes compared to similar untreated land nearby. This "nearby untreated land" is called a "control plot" or "Dynamic Performance Benchmark." The satellite comparison IS your proof of additional carbon. You do NOT need to run traditional financial calculations to prove additionality. Best for: large, contiguous areas (typically >500 ha) where trees are being planted uniformly.
+    <br><br>
+    <strong>📏 Census-Based Approach (Track B):</strong> You physically visit the land, measure every tree (or a statistically representative sample) with measuring tapes and height poles, and use published mathematical formulas (allometric equations) to convert those physical measurements into tonnes of carbon. You must also separately prove the project is financially unviable without carbon revenue. Best for: smaller plots, scattered urban trees, agroforestry systems, or any project where satellite imagery cannot reliably distinguish your trees from background vegetation.`,
+    choices: [
+      { id: 'A', label: 'Area-Based Approach (Track A)', desc: 'Large-scale, satellite-driven measurement. Uses "control plots" as a live dynamic baseline. Bypasses traditional financial additionality tests. Typically for large contiguous projects.', next: 'route_baseline', tag: 'Most Common' },
+      { id: 'B', label: 'Census-Based Approach (Track B)', desc: 'Smaller or scattered projects. Field teams physically measure trees. Uses published allometric equations. Requires formal financial/barrier analysis for additionality.', next: 'route_baseline' },
+    ]
+  },
+
+  // Router stubs — handled entirely by render() JS routing logic
+  { id: 'route_baseline',        phase: 'baseline',       icon: '🔄', category: 'Routing', title: 'Routing...', type: 'router', routeArea: 'area_control_plots', routeCensus: 'baseline_scenario' },
+  { id: 'route_additionality',   phase: 'additionality',  icon: '🔄', category: 'Routing', title: 'Routing...', type: 'router', routeArea: 'area_additionality', routeCensus: 'regulatory_surplus' },
+  { id: 'route_quantification',  phase: 'quantification', icon: '🔄', category: 'Routing', title: 'Routing...', type: 'router', routeArea: 'area_remote_sensing', routeCensus: 'allometric_equations' },
+
+  // ============================
+  // TRACK A: AREA-BASED BASELINE
+  // ============================
+  {
+    id: 'area_control_plots',
+    phase: 'baseline',
+    icon: '📡',
+    category: 'Area-Based Track — Baseline',
+    title: 'The Dynamic Performance Benchmark (Control Plots)',
+    ref: 'Section 6.1 — Dynamic Baselines',
+    type: 'info_continue',
+    question: 'Your "baseline" is not a prediction — it is a live measurement of what nearby untreated land is doing',
+    explanation: `<strong>What is a baseline?</strong> A baseline is the answer to: "What would have happened to the carbon on this land if we had done nothing?" You need this number because your carbon credit = (what actually happened WITH your project) minus (what would have happened WITHOUT your project). You only earn credits for the difference.
+    <br><br>
+    <strong>The traditional problem:</strong> Most older methodologies made you predict the future — "without our project, this land would have stayed as pasture and stored X tonnes of carbon." But predictions can be gamed, and no one can know the future for certain.
+    <br><br>
+    <strong>The Area-Based solution — Control Plots:</strong> Instead of predicting, you pick a set of real, similar plots of land NEARBY your project that are NOT being treated. These are your "control plots" (formally called the "Donor Pool" or "Dynamic Performance Benchmark"). You measure both your project land AND the control plots using the same satellite technology, at the same time, every monitoring period. Your baseline is whatever actually happened on those control plots during that same period — not a guess.
+    <br><br>
+    <strong>Why this is clever:</strong> If a regional drought hits and slows all tree growth — it slows your project AND the control plots equally. The comparison stays fair. If a good rainy season boosts growth — it boosts both equally. Only the effect of YOUR tree planting activities shows up as additional carbon.`,
+    requirements: [
+      'Identify a "Donor Pool": a set of land parcels outside your project boundary that are ecologically similar — same rainfall zone, same soil type, same elevation range, same historical land use — but are NOT receiving any tree-planting intervention.',
+      'Use satellite imagery to monitor both your project area and the Donor Pool simultaneously at every monitoring event.',
+      'At each verification event, compare the vegetation index (e.g., NDVI — the satellite measure of greenness/biomass) of your project vs the Donor Pool.',
+      'Your creditable carbon = the satellite-measured growth in your project area MINUS the satellite-measured growth in the Donor Pool during the same period.',
+    ],
+    info: '💡 The control plots must remain unmanaged throughout the project. If a control plot is converted to farmland or planted with trees by its owner, it must be removed from the Donor Pool and replaced. You must document a replacement protocol in your Monitoring Plan.',
+    next: 'area_matching',
+    nextLabel: 'Control plots understood — Learn About Matching →'
+  },
+
+  {
+    id: 'area_matching',
+    phase: 'baseline',
+    icon: '🧩',
+    category: 'Area-Based Track — Baseline',
+    title: 'Proving Your Control Plots Are a Fair Comparison',
+    ref: 'Section 6.1.3 — Matching Variables',
+    type: 'checklist',
+    question: 'Tick each matching requirement — validators will rigorously test these to prevent cherry-picking',
+    explanation: `<strong>Why matching matters:</strong> If you pick control plots that are drier, or steeper, or on worse soils than your project area, it's like comparing apples to oranges — your project would look better than it is simply because of the unfair comparison. Validators know this trick and will reject poorly matched control plots.
+    <br><br>
+    <strong>Think of it like a medical clinical trial:</strong> In a drug trial, the "control group" (who don't get the drug) must be as similar as possible to the "treatment group" (who do). Same principle here — your control plots must be statistically indistinguishable from your project area, except for the fact that you planted trees on one and not the other.`,
+    items: [
+      { id: 'am1', text: 'Biophysical matching: Control plots match on elevation (within ±50m), slope gradient, soil type/texture, and historical annual rainfall. Obtain this data from national soil surveys, digital elevation models (DEMs), and climate databases such as WorldClim.' },
+      { id: 'am2', text: 'Land use history matching: Control plots must have the same pre-project land use (e.g., both were degraded pasture, both were non-forested for 10+ years). Evidence: same satellite time-series analysis done for your own land.' },
+      { id: 'am3', text: 'Geographic proximity: Control plots must be within the same defined "reference region" — typically the same watershed, ecological zone, or administrative region. They cannot be from a different climate zone or biome.' },
+      { id: 'am4', text: 'Statistical equivalence proven: Use Propensity Score Matching (PSM) or Mahalanobis distance matching — these are statistical tests that calculate a numerical "similarity score" between your project area and each control plot. A statistician or GIS specialist will need to run this. The results must be reported in the Project Description.' },
+    ],
+    next: 'carbon_pools',
+    nextLabel: 'Matching verified — Select Carbon Pools →'
+  },
+
+  // ============================
+  // TRACK B: CENSUS-BASED BASELINE
+  // ============================
+  {
+    id: 'baseline_scenario',
+    phase: 'baseline',
+    icon: '📊',
+    category: 'Census-Based Track — Baseline',
+    title: 'Define the Counterfactual Scenario',
+    ref: 'Section 6.2 — Census Baselines',
+    type: 'choice',
+    question: 'What would happen to the carbon on this land if you did absolutely nothing?',
+    explanation: `<strong>What is a "counterfactual"?</strong> It is a hypothetical: "If our project never happened, what would this land look like in 10, 20, 40 years?" The carbon change in that imaginary scenario is your "baseline." You only earn credits for the carbon your project adds ABOVE that baseline trajectory.
+    <br><br>
+    <strong>Why you cannot just assume zero:</strong> If there's already some vegetation on the land that would grow naturally without your help, it would accumulate carbon even without your project. Claiming credit for naturally-occurring carbon growth is fraud. You must be honest about what would have grown anyway.
+    <br><br>
+    <strong>Pick the scenario most honestly describing what would happen WITHOUT your project:</strong>`,
+    choices: [
+      { id: 'A', label: 'Land stays in current state (static baseline)', desc: 'Without intervention, the land would remain as degraded pasture, bare land, or scrub indefinitely. No spontaneous forest or vegetation recovery expected.', next: 'baseline_carbon_stock' },
+      { id: 'B', label: 'Land would gradually degrade further', desc: 'Without intervention, the land condition would worsen over time (e.g., increasing overgrazing, soil erosion, progressive desertification). Carbon stocks would actually decrease.', next: 'baseline_carbon_stock' },
+      { id: 'C', label: 'Natural vegetation would recover on its own', desc: 'Seeds are present, conditions are right, and without intervention, vegetation would naturally regenerate anyway. You must account for this.', next: 'baseline_regen_risk' },
+    ]
+  },
+
+  {
+    id: 'baseline_regen_risk',
+    phase: 'baseline',
+    icon: '⚠️',
+    category: 'Census-Based Track — Baseline',
+    title: 'Natural Regeneration Must Be Deducted from Your Credits',
+    ref: 'Section 6.3 — Spontaneous Regeneration',
+    type: 'info_continue',
+    question: 'If nature would have grown trees here anyway, you cannot claim credit for that growth',
+    explanation: `<strong>The problem of natural regeneration:</strong> Imagine you are going to plant trees on land next to a forest. Those forest trees would naturally spread seeds into your area, and within 10 years, natural saplings would cover part of your land even if you planted nothing. That naturally-occurring carbon growth is NOT additional — it would have happened without your project, so you cannot sell credits for it.
+    <br><br>
+    <strong>How to handle it:</strong> You must establish a "natural regeneration trajectory" — essentially a growth curve showing how much carbon would accumulate naturally (without you). You measure this by observing nearby land that IS naturally regenerating without any planting intervention. Then you subtract that trajectory from your project's carbon numbers. You only earn credits for the EXTRA carbon above the natural regeneration line.`,
+    requirements: [
+      'Identify reference plots: Find nearby areas of similar land that are already naturally regenerating without any planting intervention. These become your "natural regeneration reference plots."',
+      'Measure carbon in those reference plots now and at future monitoring events using the same allometric equations as your project.',
+      'Fit a carbon accumulation curve to the reference plot data — this curve is your natural regeneration baseline.',
+      'In your final credit calculation, deduct this natural regeneration baseline from your project\'s total carbon growth. You only claim the surplus.',
+    ],
+    warning: 'Conservative approach required: If you cannot find good natural regeneration reference plots, or if data quality is poor, you must apply a conservative discount to your project carbon estimates. Overestimating credits is a much worse outcome than underestimating — overestimates lead to regulatory penalties and credit invalidation.',
+    next: 'baseline_carbon_stock',
+    nextLabel: 'Understood — Calculate Starting Carbon Stock →'
+  },
+
+  {
+    id: 'baseline_carbon_stock',
+    phase: 'baseline',
+    icon: '🧮',
+    category: 'Census-Based Track — Baseline',
+    title: 'Measuring the Starting Carbon Stock',
+    ref: 'Section 7.1 — Baseline Carbon Stocks',
+    type: 'info_continue',
+    question: 'Before you can count how much carbon you add, you must first measure how much is already there',
+    explanation: `<strong>What is "carbon stock"?</strong> All living and dead organic matter contains carbon. Trees, roots, soil, leaf litter — all of it stores carbon. The total amount of carbon stored in all the organic matter on a piece of land at a given moment is the "carbon stock," measured in tonnes of CO₂ equivalent (tCO₂e) per hectare.
+    <br><br>
+    <strong>Why measure before you start?</strong> This is your starting point — the "zero line" for your project. If this land already stores 50 tCO₂e/ha at project start (from existing scrubby vegetation), and 10 years later it stores 120 tCO₂e/ha, then you only created 70 tCO₂e/ha of new carbon — not 120.
+    <br><br>
+    <strong>What to measure:</strong> The methodology divides carbon into several "pools" (explained in the next step). For the starting baseline, you must measure each pool you intend to include in your accounting.`,
+    requirements: [
+      'Field plot inventory: Establish sample plots across your project area. In each plot, measure the trunk diameter at breast height (DBH = 1.3 metres from ground) and height of every woody stem above a defined minimum diameter (typically 2–5 cm DBH).',
+      'Apply Root:Shoot (R/S) ratios: Tree roots store carbon underground but are impractical to dig up. IPCC 2006 Guidelines Table 4.4 provides multiplication factors by forest type and biome to estimate below-ground biomass from above-ground measurements.',
+      'Convert biomass to carbon: Multiply total dry weight of biomass (above + below ground) by 0.47. This is the standard carbon fraction — roughly 47% of dry plant matter is carbon.',
+      'Convert carbon to CO₂ equivalent: Multiply tonnes of carbon by 3.667. This gives you the standard unit used in all carbon markets: tonnes CO₂ equivalent (tCO₂e).',
+    ],
+    formula: 'BSL = AGB_BSL + BGB_BSL + DOM_BSL + SOC_BSL\n\nBiomass (dry) → × 0.47 → tonnes Carbon\nTonnes Carbon → × 3.667 → tCO₂e\n\nWhere BSL = Baseline Stock (tCO₂e/ha)',
+    next: 'carbon_pools',
+    nextLabel: 'Baseline stock quantified — Select Carbon Pools →'
+  },
+
+  // ============================
+  // CONVERGENCE: POOLS & SOURCES
+  // ============================
+  {
+    id: 'carbon_pools',
+    phase: 'baseline',
+    icon: '🌲',
+    category: 'Carbon Accounting — Both Tracks',
+    title: 'Selecting Your Carbon Pools',
+    ref: 'Section 5.1 — Carbon Pools',
+    type: 'checklist',
+    question: 'Decide which carbon pools to include — you must justify every inclusion and every exclusion',
+    explanation: `<strong>What is a "carbon pool"?</strong> Think of the landscape as having several separate "buckets" that each hold some carbon. The methodology requires you to decide upfront which buckets you will count and monitor throughout the project lifetime.
+    <br><br>
+    <strong>The golden rule of exclusions:</strong> You are ONLY allowed to exclude a pool if doing so makes your carbon estimate more conservative (i.e., lower). The logic: if you exclude a pool that actually stores carbon, you're giving yourself fewer credits than you deserve — which is safe and acceptable. But you can NEVER exclude a pool that would reduce your credits, because that would mean you're overcounting.
+    <br><br>
+    <strong>Confirm which pools apply to your project by checking each item:</strong>`,
+    items: [
+      { id: 'cp1', text: 'Above-Ground Biomass (AGB) — REQUIRED: All carbon stored in tree trunks, branches, and leaves above the soil surface. This is always the largest pool and can never be excluded.' },
+      { id: 'cp2', text: 'Below-Ground Biomass (BGB) — REQUIRED unless truly negligible: All carbon stored in root systems below the soil. Estimated using Root:Shoot ratios rather than digging. Can only be excluded with documented justification that roots are genuinely negligible (rare).' },
+      { id: 'cp3', text: 'Dead Organic Matter (DOM) — Include if significant: Dead standing trees, fallen logs, and leaf litter. Include if your project involves logging residues or if mortality is expected to be high. Can be excluded if the volume is small and excluding it is conservative.' },
+      { id: 'cp4', text: 'Soil Organic Carbon (SOC) — Include for Revegetation; restricted for A/R: Carbon stored in the top soil layers (typically top 30cm). Must be included for Revegetation projects. For Afforestation/Reforestation, can be excluded if initial soil preparation (tillage, ploughing) causes SOC loss, making inclusion non-conservative.' },
+      { id: 'cp5', text: 'Harvested Wood Products (HWP) — Only if harvest is planned: If you plan to harvest timber during the project lifetime, the carbon embodied in that wood must be tracked as it moves from the forest to products to eventual disposal. Include ONLY if a harvest plan is part of the project design.' },
+    ],
+    next: 'ghg_sources',
+    nextLabel: 'Pools selected — Identify GHG Emission Sources →'
+  },
+
+  {
+    id: 'ghg_sources',
+    phase: 'baseline',
+    icon: '💨',
+    category: 'Carbon Accounting — Both Tracks',
+    title: 'GHG Emission Sources That Must Be Deducted',
+    ref: 'Section 5.2 — Sources, Sinks & Reservoirs',
+    type: 'info_continue',
+    question: 'Your project also creates some emissions — these must be subtracted from your gross credits',
+    explanation: `<strong>What are "GHG sources"?</strong> GHG stands for Greenhouse Gas. While your trees are absorbing CO₂ (good!), some project activities also release greenhouse gases back into the atmosphere (bad, must be deducted). Your net credits = gross carbon absorbed by trees MINUS emissions caused by project activities.
+    <br><br>
+    <strong>Common sources people forget to account for:</strong> Diesel-powered machinery, burning vegetation during land clearing, applying nitrogen fertiliser, and flooded or waterlogged soils are all emission sources. Forgetting to deduct these is a common audit finding that reduces your final credit issuance.
+    <br><br>
+    <strong>The "de minimis" exemption:</strong> If a GHG source is truly tiny (contributes less than 5% of total net credits), you can exclude it as "de minimis" — meaning it's too small to matter. But you must calculate and document that it IS below 5% before claiming this exemption. You cannot just assume it's small.`,
+    requirements: [
+      'CO₂ from land preparation machinery: Record fuel consumption (litres of diesel) for all machinery used in site clearing, ploughing, and planting. Multiply by IPCC emission factors to get CO₂ tonnes.',
+      'CO₂ and CH₄ from biomass burning: If you burn vegetation during land clearing, calculate the biomass burned and apply IPCC emission factors for CO₂ and methane (CH₄). Methane is 25× more potent than CO₂ as a greenhouse gas.',
+      'N₂O from fertiliser application: If you apply ANY nitrogen-based fertiliser (including organic fertilisers like manure), calculate N₂O emissions using IPCC 2006 fertiliser emission factors. N₂O is 298× more potent than CO₂.',
+      'CH₄ from waterlogged soils: If your project area includes wetland or frequently flooded areas, methane emissions from waterlogged soil decomposition must be estimated and deducted.',
+    ],
+    info: '💡 De minimis rule: If you can show through calculation that a GHG source contributes less than 5% of total project net removals, document that calculation and exclude it from ongoing monitoring. However, you MUST do the initial calculation — you cannot skip it.',
+    next: 'route_additionality',
+    nextLabel: 'Emissions identified — Proceed to Additionality →'
+  },
+
+  // ============================
+  // TRACK A: AREA-BASED ADDITIONALITY
+  // ============================
+  {
+    id: 'area_additionality',
+    phase: 'additionality',
+    icon: '⚖️',
+    category: 'Area-Based Track — Additionality',
+    title: 'Standardised Additionality — No Financial Tests Required',
+    ref: 'Section 8.1 — Standardised Additionality',
+    type: 'info_continue',
+    question: 'In the Area-Based Track, the rigour of your control plot comparison replaces traditional financial tests',
+    explanation: `<strong>What is "additionality"?</strong> A carbon credit is only legitimate if the carbon would NOT have been sequestered without the project. "Additionality" is the proof that your project is doing something extra that wouldn't have happened naturally or commercially without carbon revenue. It is one of the most scrutinised elements in any carbon credit audit.
+    <br><br>
+    <strong>Traditional (Census-Based) additionality:</strong> Requires you to build a financial model proving the project loses money without carbon revenue — a complex, contestable process.
+    <br><br>
+    <strong>Area-Based shortcut — Standardised Additionality:</strong> Because the Dynamic Performance Benchmark (control plots) already proves with real satellite data that your project land is growing significantly more biomass than untreated comparable land, the methodology accepts this as sufficient proof of additionality. If nature or normal farming practice would have regrown the forest, the control plots would show the same growth — and they don't.
+    <br><br>
+    <strong>You still must pass ONE test — the Regulatory Surplus Test:</strong>`,
+    requirements: [
+      'Regulatory Surplus Test: Confirm and document in writing that there is no law, regulation, or binding government agreement that REQUIRES you to plant trees on this land. If reforestation is legally mandatory, the activity would happen even without carbon revenue — meaning it is not "additional."',
+      'If a reforestation law technically exists but enforcement is absent or the requirement is unenforced: you MUST document this thoroughly with government statements, enforcement records, and legal counsel opinion. Simply asserting a law is unenforced is not sufficient.',
+      'Dynamic Performance Benchmark compliance: The satellite comparison to control plots provides the additionality proof — ensure your remote sensing methodology is robust and that the Donor Pool selection is well-documented (see previous steps).',
+    ],
+    next: 'additionality_complete',
+    nextLabel: 'Additionality documented — Complete Section →'
+  },
+
+  // ============================
+  // TRACK B: CENSUS-BASED ADDITIONALITY
+  // ============================
+  {
+    id: 'regulatory_surplus',
+    phase: 'additionality',
+    icon: '⚖️',
+    category: 'Census-Based Track — Additionality',
+    title: 'Step 1: Regulatory Surplus Test',
+    ref: 'Section 8.1 — Regulatory Surplus',
+    type: 'choice',
+    question: 'Is this reforestation/planting activity required by any existing law, regulation, or binding agreement?',
+    explanation: `<strong>Why this test exists:</strong> Carbon credits are meant to reward voluntary climate action — things that would not happen without the incentive of carbon revenue. If a government law already forces you to plant trees (for example, a developer required to replant a certain number of trees per hectare cleared under planning law), the activity is not "additional" — it would happen regardless of carbon finance.
+    <br><br>
+    <strong>Examples of what FAILS this test:</strong>
+    <br>• A mining company legally required to rehabilitate its mine site with vegetation after closure.
+    <br>• A timber company required by law to replant after harvesting.
+    <br>• A developer required under planning permission to plant a specific number of trees.
+    <br><br>
+    <strong>Examples of what PASSES this test:</strong>
+    <br>• A farmer voluntarily planting trees on retired pasture land — no law compels this.
+    <br>• A company planting trees on degraded land as a purely voluntary sustainability initiative.`,
+    choices: [
+      { id: 'A', label: 'No legal requirement — planting is entirely voluntary', desc: 'No law, regulation, permit condition, or binding agreement requires tree planting on this land.', next: 'common_practice' },
+      { id: 'B', label: 'A law technically exists but is genuinely unenforced', desc: 'A regulation exists on paper but the government has no capacity or history of enforcing it. Requires heavy documentation including legal opinion and enforcement records.', next: 'common_practice' },
+      { id: 'C', label: 'The activity IS legally required or mandated', desc: 'A law, permit condition, or binding agreement explicitly requires this tree planting activity.', next: 'stop_regulatory' },
+    ]
+  },
+
+  {
+    id: 'stop_regulatory',
+    phase: 'additionality',
+    icon: '🚫',
+    category: 'STOP — Additionality Fails',
+    title: 'Additionality Fails: Activity Is Legally Required',
+    ref: 'Section 8.1',
+    type: 'stop',
+    message: 'Your project fails the Regulatory Surplus Test.',
+    detail: 'If the law requires this planting, it would happen with or without carbon revenue. Carbon credits are only valid for "additional" action — action that would not occur without the carbon finance incentive. A legally required activity is not additional by definition.',
+    fix: 'Options: (1) If only a portion of the land is subject to legal requirements, exclude that portion from the project boundary and register only the genuinely voluntary areas. (2) If the legal requirement has been officially removed or is being repealed, obtain written confirmation from the regulator and document this thoroughly. (3) Consult a carbon lawyer to assess whether "unenforced mandate" arguments apply.',
+  },
+
+  {
+    id: 'common_practice',
+    phase: 'additionality',
+    icon: '🗺️',
+    category: 'Census-Based Track — Additionality',
+    title: 'Step 2: Common Practice Test',
+    ref: 'Section 8.2 — Common Practice Test',
+    type: 'choice',
+    question: 'Is planting trees on similar land already common practice among landowners in your project region?',
+    explanation: `<strong>What is the Common Practice Test?</strong> Even if no law requires tree planting, if everyone in the region is already doing it voluntarily (because it's profitable for other reasons, or it's culturally normal), then your project is not "additional" — it's just doing what everyone else does anyway.
+    <br><br>
+    <strong>Think of it this way:</strong> If 80% of farmers in your region are already planting trees on their degraded land because it's economically attractive or socially expected, then the land would have been planted anyway even without carbon credits. Carbon credits should only incentivise things that WOULDN'T normally happen.
+    <br><br>
+    <strong>How to assess this:</strong> Research the region — talk to agricultural extension officers, look at national forestry statistics, review land use change data from satellite imagery. What percentage of comparable degraded land in the region has been voluntarily planted in the last 5–10 years?`,
+    choices: [
+      { id: 'A', label: 'Not common practice — very few similar voluntary plantings exist', desc: 'Research shows that less than ~20% of comparable landowners in the region are voluntarily planting trees on similar land. The activity is rare or novel.', next: 'barrier_analysis' },
+      { id: 'B', label: 'Somewhat common, but my project faces specific documented barriers', desc: 'Similar projects do occur, but evidence shows my specific context faces barriers (financial, technical, or institutional) that most comparable landowners do not face.', next: 'barrier_analysis' },
+      { id: 'C', label: 'Clearly common practice — most comparable landowners are already doing this', desc: 'The majority of similar landowners in the region are voluntarily planting trees on comparable land without carbon finance incentives.', next: 'stop_common_practice' },
+    ]
+  },
+
+  {
+    id: 'stop_common_practice',
+    phase: 'additionality',
+    icon: '🚫',
+    category: 'STOP — Additionality Fails',
+    title: 'Additionality Fails: Already Common Practice',
+    ref: 'Section 8.2',
+    type: 'stop',
+    message: 'Your project fails the Common Practice Test.',
+    detail: 'If most comparable landowners in your region are already voluntarily planting trees without carbon finance, the activity is clearly viable and normal without carbon credits. Your project is not adding anything beyond what the market and society were already doing.',
+    fix: 'Options: (1) Gather stronger evidence that your specific location or context is genuinely different from the "common" cases — perhaps due to more severe financial barriers, remoteness, or a more degraded starting condition. (2) Select a different region or sub-region where tree planting is demonstrably not common practice. (3) Assess whether a different methodology (such as improved land management) better fits your context.',
+  },
+
+  {
+    id: 'barrier_analysis',
+    phase: 'additionality',
+    icon: '🧱',
+    category: 'Census-Based Track — Additionality',
+    title: 'Step 3: Investment & Barrier Analysis',
+    ref: 'Section 8.3 — Barrier Analysis',
+    type: 'info_continue',
+    question: 'Prove that this project would NOT happen without carbon revenue',
+    explanation: `<strong>What is a Barrier Analysis?</strong> This is a formal financial and/or practical argument demonstrating that your project cannot sustain itself economically (or practically) without carbon revenue. It is the core of additionality for the Census-Based track.
+    <br><br>
+    <strong>The financial test — NPV analysis:</strong> NPV stands for "Net Present Value." It is a financial calculation that takes all future cash flows from the project (revenues and costs) and converts them to today's money using a "discount rate" (the rate of return you could earn by investing that money elsewhere, typically 8–12% for projects in developing countries). If the NPV is negative WITHOUT carbon revenue, the project loses money, which proves it would not happen without carbon finance.
+    <br><br>
+    <strong>IRR (Internal Rate of Return):</strong> The IRR is the effective return on your investment. If your IRR without carbon is lower than what you could earn by putting money in a bank or alternative investment, a rational investor would not choose to plant trees — proving the project needs carbon revenue to be viable.`,
+    requirements: [
+      'Build a multi-year cash flow model: List ALL costs over the full crediting period — land preparation, seedling purchase and nursery costs, labour for planting, fencing, weeding, pest control, monitoring, insurance, administrative overhead, VVB verification costs.',
+      'List all non-carbon revenues: Timber sale proceeds (if any), Non-Timber Forest Products (NTFPs) like fruit, medicinal plants, honey, grazing fees, any agriculture revenue displaced by the project.',
+      'Calculate NPV and IRR WITHOUT any carbon revenue: If NPV < 0 (loses money in today\'s value) OR IRR < discount rate (lower return than alternatives), the financial barrier is established.',
+      'Alternative: Document severe non-financial barriers — e.g., required specialist technology is unavailable in the country, no existing supply chain for seedlings of necessary native species, or institutional barriers preventing land registration.',
+    ],
+    formula: 'NPV = Σ [ Cash Flow_t ÷ (1 + r)^t ]  for t = 0 to N\n\nWhere r = discount rate (e.g., 0.10 for 10%)\nand t = year of cash flow\n\nProject is additional if:\n  NPV_without_carbon < 0  OR\n  IRR_without_carbon < discount rate',
+    next: 'additionality_complete',
+    nextLabel: 'Barrier analysis complete →'
+  },
+
+  // Convergence
+  {
+    id: 'additionality_complete',
+    phase: 'additionality',
+    icon: '🎯',
+    category: 'Additionality — Complete',
+    title: 'Additionality Assessment Summary',
+    ref: 'Section 8',
+    type: 'info_continue',
+    question: 'Document your additionality findings in your Project Description (PD)',
+    explanation: `You have navigated the additionality requirements for your selected track. The Project Description (PD) — the master document submitted to Verra — must include a dedicated "Additionality" section that explicitly addresses each test you completed.
+    <br><br>
+    <strong>For Area-Based projects:</strong> Document the Regulatory Surplus finding and describe how the Dynamic Performance Benchmark comparison inherently demonstrates additionality.
+    <br><br>
+    <strong>For Census-Based projects:</strong> Include the Regulatory Surplus finding, the Common Practice analysis with supporting data sources, and the full Investment/Barrier analysis with your financial model attached as an appendix.`,
+    next: 'route_quantification',
+    nextLabel: 'Additionality documented — Proceed to Quantification →'
+  },
+
+  // ============================
+  // TRACK A: AREA-BASED QUANTIFICATION
+  // ============================
+  {
+    id: 'area_remote_sensing',
+    phase: 'quantification',
+    icon: '🛰️',
+    category: 'Area-Based Track — Quantification',
+    title: 'Remote Sensing & the Stocking Index',
+    ref: 'Section 9 — Biomass Modelling (Area-Based)',
+    type: 'info_continue',
+    question: 'How satellite data is converted into tonnes of carbon',
+    explanation: `<strong>What is Remote Sensing?</strong> Remote sensing means gathering information about the Earth's surface from a distance — specifically using satellites or aircraft that measure different wavelengths of light reflected or emitted by the ground. A healthy, dense forest reflects light very differently than bare soil or sparse scrub.
+    <br><br>
+    <strong>What is a Stocking Index?</strong> A stocking index is a mathematical ratio derived from satellite imagery that correlates with the density of vegetation on the ground. The most common is <strong>NDVI (Normalised Difference Vegetation Index)</strong>. NDVI works because live, green vegetation strongly reflects near-infrared light (invisible to humans) but absorbs red light. By comparing these two bands, NDVI produces a number between -1 and +1 where bare soil ≈ 0.1, sparse scrub ≈ 0.2–0.4, and dense forest ≈ 0.6–0.9.
+    <br><br>
+    <strong>The problem with just using NDVI:</strong> NDVI tells you how green the land is — but you need to know how many tonnes of carbon that greenness represents. The "calibration" step (ground-truthing) bridges this gap.`,
+    requirements: [
+      'Choose your satellite platform: Sentinel-2 (free, 10m resolution, from European Space Agency), Landsat 8/9 (free, 30m resolution, from USGS), or commercial options like Planet (3m resolution, paid). Higher resolution = more accurate but more expensive.',
+      'Choose your stocking index: NDVI is standard and widely accepted. EVI (Enhanced Vegetation Index) is better in dense forest areas. NDFI (Normalised Difference Fraction Index) is best in degraded forest contexts. Your choice must be justified in the Project Description.',
+      'Ground-truth plots (CRITICAL): Establish at least 30 physical field measurement plots distributed randomly across your project area. In each plot, measure actual biomass (tree DBH, height, species). These measured biomass values are then paired with the satellite index values for the SAME locations to build a calibration equation.',
+      'Apply the calibrated model: Once calibrated, apply the stocking index to the entire project area AND your Donor Pool simultaneously. The difference in index values, converted via your calibration equation, gives you tonnes of CO₂ absorbed.',
+    ],
+    info: '💡 Ground-truth plot density: At minimum 1 plot per 50 ha, with a minimum of 30 plots total. For heterogeneous landscapes (mixed vegetation types), stratify the plots by vegetation stratum. A remote sensing specialist and a forestry field team typically work together on this.',
+    next: 'area_sampling_design',
+    nextLabel: 'Remote sensing understood — Review Sampling Design →'
+  },
+
+  {
+    id: 'area_sampling_design',
+    phase: 'quantification',
+    icon: '📍',
+    category: 'Area-Based Track — Quantification',
+    title: 'Ground-Truth Plot Network Design',
+    ref: 'Section 9.3 — Field Plot Requirements',
+    type: 'checklist',
+    question: 'Your satellite model is only as good as your field calibration — confirm all design requirements',
+    explanation: `<strong>Why plot design matters so much:</strong> If your ground-truth field plots are poorly placed (e.g., all in the most accessible, greenest corners of the project), the calibration model will be biased and will overestimate carbon across the whole project. Validators specifically look for evidence that plots were placed using a rigorous, unbiased design.`,
+    items: [
+      { id: 'as1', text: 'Plot locations determined BEFORE field work: Use a random or systematic grid design generated by GIS software (e.g., randomly sample the project area polygon in QGIS or ArcGIS). Do NOT place plots subjectively "where the trees look good."' },
+      { id: 'as2', text: 'Minimum 30 plots per vegetation stratum: If the project has multiple vegetation types or planting cohorts (e.g., year-1 plantings vs year-3 plantings), each stratum must have at least 30 plots. Strata with fewer than 30 plots must be merged with adjacent strata.' },
+      { id: 'as3', text: 'Plot size adequate for the vegetation: Minimum 250 m² (e.g., 25m × 10m rectangle, or a circular plot with 9m radius). In very dense planting, smaller plots may be used with justification.' },
+      { id: 'as4', text: 'GPS marking of every plot centre: Record each plot centre to <3m accuracy with a GPS device. Mark each centre with a permanent stake or buried rebar for re-measurement at future monitoring events.' },
+      { id: 'as5', text: 'Calibration model fit statistics reported: After building the regression between field biomass and satellite index values, report the R² (coefficient of determination — how well the model fits the data). R² > 0.70 is generally required; lower values require additional plots or a different stocking index.' },
+    ],
+    next: 'area_uncertainty',
+    nextLabel: 'Plot design confirmed — Assess Uncertainty →'
+  },
+
+  {
+    id: 'area_uncertainty',
+    phase: 'quantification',
+    icon: '📉',
+    category: 'Area-Based Track — Quantification',
+    title: 'Uncertainty Analysis & Mandatory Deductions',
+    ref: 'Section 9.5 — Uncertainty Analysis',
+    type: 'info_continue',
+    question: 'All models have errors — VM0047 requires you to quantify and account for prediction uncertainty',
+    explanation: `<strong>What is uncertainty in this context?</strong> Your satellite model predicts biomass across the whole project area, but it's not perfectly accurate — there is a range of error around every estimate. Uncertainty analysis quantifies how large that error range is and forces you to use a conservative (lower) estimate when uncertainty is high.
+    <br><br>
+    <strong>Key metric — Coefficient of Variation (CV%):</strong> The CV is a measure of how spread out your predictions are relative to the average. A CV of 5% means predictions are tight and reliable. A CV of 25% means predictions are scattered and unreliable.
+    <br><br>
+    <strong>What happens if CV > 15%?</strong> You must apply an uncertainty deduction — instead of claiming the mean (average) estimate, you must use the lower bound of the 90% confidence interval. This means you're crediting less carbon than you probably grew, to compensate for the unreliability of the estimate. To avoid this deduction, improve your model by adding more ground-truth plots or switching to a higher-resolution satellite.`,
+    requirements: [
+      'Calculate RMSE (Root Mean Square Error) of your stocking index calibration model. RMSE is the average size of the prediction error across your ground-truth plots.',
+      'Calculate CV% = (RMSE ÷ Mean predicted biomass) × 100.',
+      'If CV > 15% at the 90% confidence interval: Apply the uncertainty deduction. Credited estimate = Mean estimate − (1.645 × Standard Error). The 1.645 factor corresponds to the 90% confidence lower bound for a normal distribution.',
+      'Report all uncertainty calculations transparently in a spreadsheet that validators can audit.',
+    ],
+    formula: 'CV% = (RMSE ÷ Mean) × 100\n\nIf CV > 15%:\n  Credited Estimate = Mean − (1.645 × SE)\n\nWhere SE = Standard Error of the mean estimate\n  SE = Standard Deviation ÷ √n',
+    next: 'buffer_pool',
+    nextLabel: 'Uncertainty assessed — Proceed to Buffer Pool →'
+  },
+
+  // ============================
+  // TRACK B: CENSUS-BASED QUANTIFICATION
+  // ============================
+  {
+    id: 'allometric_equations',
+    phase: 'quantification',
+    icon: '📏',
+    category: 'Census-Based Track — Quantification',
+    title: 'Allometric Equations: Converting Tree Measurements to Carbon',
+    ref: 'Section 9.2 — Allometric Modelling',
+    type: 'choice',
+    question: 'Which type of allometric equations will you use?',
+    explanation: `<strong>What is an allometric equation?</strong> When you go into the field and measure a tree's trunk diameter (DBH) and height, those are physical measurements. An allometric equation is a mathematical formula that converts those simple measurements into an estimate of how much the whole tree weighs (its biomass). From biomass, you calculate carbon.
+    <br><br>
+    <strong>Why not just weigh the tree?</strong> You'd have to cut it down and dry every piece of it — which is destructive, expensive, and defeats the purpose. Allometric equations allow non-destructive estimation. They were developed by researchers who DID cut down and weigh hundreds of trees, then derived mathematical relationships between the measurable dimensions (DBH, height, wood density) and total biomass.
+    <br><br>
+    <strong>Example equation:</strong> A common pantropical equation for tropical forests (Chave et al. 2014) is:
+    Biomass (kg) = 0.0673 × (wood density × DBH² × height) ^ 0.976
+    <br><br>
+    <strong>Which type best matches your project?</strong>`,
+    choices: [
+      { id: 'A', label: 'Species-specific local equations', desc: 'Equations developed specifically for your tree species in your exact region. Highest accuracy, lowest uncertainty. First choice if they exist and are peer-reviewed.', next: 'tier_selection' },
+      { id: 'B', label: 'Pantropical or regional equations', desc: 'General equations covering broad tropical or temperate forest types (e.g., Chave et al. 2014 for tropical, Zianis et al. 2005 for European). Widely accepted by validators.', next: 'tier_selection' },
+      { id: 'C', label: 'IPCC Tier 1 default factors', desc: 'Simplified default biomass density values from IPCC 2006 Guidelines, organised by biome and forest type. Highest uncertainty, most conservative. Appropriate only for very small projects where cost of alternatives is prohibitive.', next: 'tier_selection' },
+      { id: 'D', label: 'No suitable published equations exist — must develop new ones', desc: 'No peer-reviewed equations exist for your specific species in your region. You will need to develop new project-specific equations through destructive sampling.', next: 'new_equations' },
+    ]
+  },
+
+  {
+    id: 'new_equations',
+    phase: 'quantification',
+    icon: '🔬',
+    category: 'Census-Based Track — Quantification',
+    title: 'Developing New Allometric Equations',
+    ref: 'Section 9.2.3 — Custom Allometric Equations',
+    type: 'info_continue',
+    question: 'Protocol for creating project-specific allometric equations from scratch',
+    explanation: `<strong>When is this necessary?</strong> Some lesser-studied native species — particularly in tropical biodiversity hotspots — have no published allometric equations. If you cannot find a peer-reviewed equation for your species (or a closely related species) anywhere in the scientific literature, you must develop your own.
+    <br><br>
+    <strong>This is a significant undertaking</strong> — it requires destructive sampling (cutting down trees), laboratory drying, weighing, and regression analysis. Budget at least 6–12 months and significant fieldwork costs for this step.`,
+    requirements: [
+      'Sample size: A minimum of 50–100 trees per species, selected to cover the full range of DBH sizes present in your project (from smallest seedling to largest mature tree). Undersized samples produce unreliable equations.',
+      'Destructive sampling protocol: Fell each sample tree. Separate into components: stem, large branches, small branches, leaves, coarse roots (excavate), fine roots (optional). Weigh each component fresh in the field.',
+      'Laboratory drying: Take sub-samples of each component. Dry in an oven at 65°C until constant weight. Calculate dry weight:fresh weight ratios. Apply to field weights to get total dry biomass per tree.',
+      'Regression fitting: Plot ln(biomass) against ln(DBH) or ln(DBH²×Height×wood density). Fit a linear regression in log-log space. Report R² (must be > 0.90) and relative standard error (RSE).',
+      'Independent peer review: Before using the equations in your Project Description, have them reviewed by an independent forest biometrician or ecologist unconnected with your project.',
+    ],
+    next: 'tier_selection',
+    nextLabel: 'Protocol understood — Select Monitoring Tier →'
+  },
+
+  {
+    id: 'tier_selection',
+    phase: 'quantification',
+    icon: '🎚️',
+    category: 'Census-Based Track — Quantification',
+    title: 'IPCC Monitoring Tier: Accuracy vs Cost',
+    ref: 'Section 9.3 — Monitoring Tiers',
+    type: 'info_continue',
+    question: 'Choose how rigorously you will monitor carbon stocks — higher accuracy earns more credits but costs more',
+    explanation: `<strong>What are IPCC Tiers?</strong> The IPCC (Intergovernmental Panel on Climate Change) developed a tiered system for greenhouse gas accounting. Think of it as a spectrum from "quick and dirty" (Tier 1) to "highly accurate but expensive" (Tier 3). VM0047 allows all three tiers but requires higher tiers for larger projects.
+    <br><br>
+    <strong>The tradeoff:</strong> Higher tiers mean more accurate measurements → less conservative discounts applied → more credits issued. Lower tiers use simplified defaults → larger safety deductions applied → fewer credits. For a project sequestering 50,000 tCO₂e/year, the difference between Tier 1 and Tier 3 could be worth hundreds of thousands of dollars in credits annually.`,
+    requirements: [
+      'TIER 1 — Default values only: Use IPCC 2006 default biomass density (tonnes dry matter per hectare) and carbon fraction values (0.47 for all wood). No field measurements required beyond basic tree counts. Highest uncertainty deductions applied. Suitable for very small projects (<500 tCO₂e/year) where monitoring costs would exceed the value of extra credits.',
+      'TIER 2 — Country/region-specific data: Use biomass values from your country\'s national forest inventory or regional peer-reviewed studies. Moderate accuracy. Recommended as the practical minimum for most commercial projects.',
+      'TIER 3 — Project-specific field measurements: Full field plot network with individual tree measurements (DBH, height), project-specific allometric equations, wood density measurements from core samples. Minimum requirement for large projects (>10,000 tCO₂e/year). Highest accuracy, lowest uncertainty deductions, maximum credits.',
+    ],
+    next: 'census_uncertainty',
+    nextLabel: 'Tier selected — Assess Uncertainty →'
+  },
+
+  {
+    id: 'census_uncertainty',
+    phase: 'quantification',
+    icon: '📉',
+    category: 'Census-Based Track — Quantification',
+    title: 'Uncertainty in Field Measurements',
+    ref: 'Section 9.5 — Uncertainty Analysis',
+    type: 'info_continue',
+    question: 'Field measurements also have errors — you must quantify them and accept deductions if they are high',
+    explanation: `<strong>Sources of uncertainty in Census-Based quantification:</strong>
+    <br>1. <strong>Sampling error:</strong> You measure trees in sample plots but extrapolate to the whole project area. More plots = lower sampling error.
+    <br>2. <strong>Measurement error:</strong> Human error in measuring DBH (e.g., measuring at wrong height, calipers not perpendicular) and height (optical instruments have error).
+    <br>3. <strong>Equation error:</strong> The allometric equation itself has prediction uncertainty — even the best equations have R² < 1.0, meaning they are not perfectly accurate.
+    <br><br>
+    <strong>These errors compound:</strong> You must calculate the combined uncertainty from all sources through "error propagation." The final combined uncertainty determines whether you receive a deduction.`,
+    requirements: [
+      'Calculate coefficient of variation (CV%) across your field plots: CV = (Standard Deviation ÷ Mean biomass across plots) × 100.',
+      'If CV > 15% at the 90% confidence interval: You must apply the uncertainty deduction formula. This means you receive fewer credits to account for the unreliability of your estimate.',
+      'Propagate equation uncertainty: If using IPCC Tier 1 or Tier 2 equations, the IPCC guidelines provide default uncertainty ranges. These must be combined with your sampling error using root-sum-of-squares propagation.',
+    ],
+    formula: 'If CV > 15%:\n  Credited Estimate = Mean − (1.645 × SE)\n  SE = StdDev ÷ √(number of plots)\n\nTo reduce CV: Add more sample plots\nCV scales as: CV_new ≈ CV_old × √(n_old / n_new)',
+    next: 'buffer_pool',
+    nextLabel: 'Uncertainty calculated — Proceed to Buffer Pool →'
+  },
+
+  // ============================
+  // CONVERGENCE: BUFFER POOL
+  // ============================
+  {
+    id: 'buffer_pool',
+    phase: 'quantification',
+    icon: '🛡️',
+    category: 'Quantification — Both Tracks',
+    title: 'VCS Buffer Pool: Verra\'s Insurance Against Reversal',
+    ref: 'VCS Standard Section 3.14 — Non-Permanence Risk',
+    type: 'info_continue',
+    question: 'A percentage of your gross credits is withheld as insurance against future forest loss',
+    explanation: `<strong>What is a "reversal"?</strong> A reversal is when your forest, after sequestering carbon and generating credits, is damaged or destroyed — by fire, disease, storm, insect outbreak, or political instability. If the forest disappears, the carbon it stored is released back to the atmosphere. The carbon buyer was already paid credits for that carbon — now it's gone. Who compensates?
+    <br><br>
+    <strong>The Buffer Pool:</strong> Verra maintains a shared "buffer pool" — a collective reserve of carbon credits held back from all projects. Think of it as a carbon insurance policy. A percentage of every project's gross credits is withheld and deposited into this shared pool. If a project suffers a reversal, Verra cancels credits from the buffer pool to compensate buyers — without penalising the project developer financially beyond the buffer they already contributed.
+    <br><br>
+    <strong>How your buffer % is determined:</strong> You must complete the Non-Permanence Risk Report (NPRR) — a standardised Verra risk scoring tool. It asks about fire risk, pest/disease risk, flooding risk, tenure security (do you have long-term secure land rights?), political risk (could a government action destroy the project?), and management capacity. Higher risk scores = higher buffer % withheld.`,
+    requirements: [
+      'Download and complete the Verra Non-Permanence Risk Report (NPRR) tool from verra.org. This is a mandatory Excel spreadsheet with standardised risk criteria.',
+      'Score each risk category honestly. The final risk score determines your buffer %. Typical ARR projects score 10–20% buffer (10–20 credits withheld per 100 gross credits).',
+      'Buffer deduction applies at EVERY verification event — it is not a one-time payment. At each verification, your gross credits are calculated and the buffer % is withheld before net credits are issued.',
+      'If your risk score IMPROVES over time (e.g., you obtain more secure land tenure, or fire risk diminishes as the forest matures), your buffer % can decrease at subsequent verifications, releasing previously withheld credits.',
+    ],
+    info: '💡 Buffer credits are never "lost" unless a reversal occurs. They accumulate in Verra\'s buffer pool and, if your project reaches the end of its crediting period without a reversal, remaining buffer credits are cancelled — not returned. This is a cost of doing business in the VCS system.',
+    next: 'leakage_start',
+    nextLabel: 'Buffer understood — Proceed to Leakage →'
+  },
+
+  // ============================
+  // PHASE 5: LEAKAGE
+  // ============================
+  {
+    id: 'leakage_start',
+    phase: 'leakage',
+    icon: '🔄',
+    category: 'Leakage Assessment — VMD0054',
+    title: 'Leakage: Does Your Project Shift Emissions Elsewhere?',
+    ref: 'Module VMD0054 — Activity Leakage',
+    type: 'choice',
+    question: 'Does converting this land to forest displace any prior land uses to other areas?',
+    explanation: `<strong>What is "leakage" in carbon project terms?</strong> Leakage occurs when your project reduces emissions or sequesters carbon inside its boundary, but inadvertently CAUSES emissions somewhere else outside the boundary. Those outside emissions "leak" away from the project's net benefit.
+    <br><br>
+    <strong>Classic ARR leakage example:</strong> You fence off 500 hectares of degraded pasture to plant trees. But 200 cattle that were grazing there need to go somewhere. The rancher takes them to a forest 20km away and starts clearing it to create new pasture. Your project caused that deforestation — so those emissions must be partially deducted from your credits.
+    <br><br>
+    <strong>Why VM0047 uses VMD0054:</strong> VMD0054 is a separate, standardised Verra module specifically designed to calculate leakage deductions for land-use-change projects. You MUST apply it — you cannot invent your own leakage calculation method.
+    <br><br>
+    <strong>There are two types of leakage you must assess:</strong> (1) Activity displacement — displaced agricultural/grazing activities moving elsewhere; (2) Market leakage — reducing supply of a commodity (e.g., timber) causing others to harvest more elsewhere.`,
+    choices: [
+      { id: 'A', label: 'Activity displacement IS expected', desc: 'Prior land uses (farming, grazing, logging) will be displaced. Farmers or grazers will move their activities to other land. I will apply VMD0054 to map a Leakage Belt and calculate deductions.', next: 'leakage_vmd0054_activity' },
+      { id: 'B', label: 'Minimal or no leakage risk', desc: 'The land was genuinely abandoned and has no current active agricultural or grazing use. No displacement of people or activities will occur. I can document this thoroughly.', next: 'leakage_minimal' },
+    ]
+  },
+
+  {
+    id: 'leakage_vmd0054_activity',
+    phase: 'leakage',
+    icon: '🗺️',
+    category: 'Leakage Assessment — VMD0054',
+    title: 'Mapping and Measuring Activity Displacement Leakage',
+    ref: 'VMD0054 — Activity Displacement Leakage',
+    type: 'info_continue',
+    question: 'Calculating how much emission is caused by displaced activities',
+    explanation: `<strong>What is the "Leakage Belt"?</strong> The Leakage Belt is a defined geographic zone around your project boundary where displaced farmers, grazers, or loggers are most likely to relocate their activities. Think of it as the "shadow" your project casts on the surrounding landscape. You must monitor this zone using satellite imagery, specifically looking for new deforestation, land clearing, or vegetation loss that correlates with your project activities.
+    <br><br>
+    <strong>In practice,</strong> the width of the Leakage Belt is defined by where displaced activities could reasonably migrate to — often 10–50km depending on the density of suitable land in the region.`,
+    requirements: [
+      'Define the Leakage Belt boundary using GIS: Draw a zone around your project boundary based on how far displaced activities are likely to migrate. Justify the width using local land availability data and interviews with affected communities.',
+      'Monitor the Leakage Belt at every verification event using the same satellite imagery platform as your main project. Map any new land-cover changes (deforestation, vegetation removal) within the belt.',
+      'Attribute new deforestation: Not all deforestation in the belt is caused by your project. Use baseline deforestation rates (measured pre-project) to estimate how much new clearing is attributable to displacement from your project.',
+      'If livestock were displaced: Calculate methane (CH₄) emissions from enteric fermentation (cow digestion) and manure management using IPCC livestock emission factors for the displaced herd on the new land.',
+      'If you cannot adequately monitor the Leakage Belt: Apply the VMD0054 default leakage fraction (a conservative standard deduction percentage). This is safer than an inaccurate bespoke calculation.',
+    ],
+    next: 'leakage_market',
+    nextLabel: 'Activity leakage mapped — Assess Market Leakage →'
+  },
+
+  {
+    id: 'leakage_minimal',
+    phase: 'leakage',
+    icon: '✅',
+    category: 'Leakage Assessment',
+    title: 'Documenting Why Leakage Is Negligible',
+    ref: 'Section 10.1 — Leakage Screening',
+    type: 'info_continue',
+    question: 'Even minimal leakage must be formally proven — you cannot simply assert it',
+    explanation: `<strong>Why you can't just say "no one was using this land":</strong> Validators will probe this claim hard. Land may look abandoned from the road but have informal grazing rights, seasonal agricultural use, or subsistence use by local communities. Any undisclosed use that gets displaced causes leakage.
+    <br><br>
+    <strong>The burden of proof is on you</strong> to demonstrate through evidence that the land was genuinely abandoned or unproductive, and that no meaningful economic activity will be displaced by the project.`,
+    requirements: [
+      'Land use surveys: Conduct a formal survey (questionnaires, interviews) of all landowners, graziers, and community members within and adjacent to the project boundary. Document results with dated interview records.',
+      'Satellite time-series evidence: Show using pre-project satellite imagery that the land had no active vegetation management, no crop cycles, and minimal biomass disturbance for at least 3 years prior to project start.',
+      'Community consultation records: Document that community members, including those who may have informal/customary land use rights, confirmed in writing (or witnessed verbal confirmation) that no economic activities were occurring and will not be displaced.',
+    ],
+    next: 'leakage_market',
+    nextLabel: 'Minimal leakage documented — Assess Market Leakage →'
+  },
+
+  {
+    id: 'leakage_market',
+    phase: 'leakage',
+    icon: '📦',
+    category: 'Leakage Assessment',
+    title: 'Market Leakage: Removing Commodity Supply',
+    ref: 'Section 10.3 — Market Leakage',
+    type: 'info_continue',
+    question: 'If your project removes land from timber or commodity production, others may produce more elsewhere',
+    explanation: `<strong>What is market leakage?</strong> If your project land was previously a timber producer or agricultural commodity supplier, removing it from production reduces the total supply of that commodity in the market. Basic economics: if supply drops, prices rise, which encourages OTHER producers elsewhere to produce more — potentially clearing more land to do so. The emissions from that additional production are partially your project's "fault."
+    <br><br>
+    <strong>Example:</strong> Your project area was formerly producing 5,000 m³ of timber per year. You stop timber production. Timber prices in the regional market tick upward. A competing sawmill 100km away finds it economic to log a previously-uneconomic forest patch — producing that timber and clearing that forest. Your project contributed to that clearing through market dynamics.
+    <br><br>
+    <strong>The "5% threshold" rule:</strong> If your project area represented less than 5% of the regional market supply of any commodity, market leakage is considered "de minimis" (too small to matter) and can be excluded after documented justification.`,
+    requirements: [
+      'Identify all commodities previously produced on project land: Timber volume (m³/year), agricultural output (tonnes of crop/year), livestock head count, etc. Document with any available records — sales invoices, government production registers.',
+      'Assess regional market share: Calculate what percentage of the total regional market supply your project land represented for each commodity. If <5% for all commodities: document this calculation and claim de minimis market leakage.',
+      'If >5% for any commodity: Apply the VMD0054 default market leakage discount — typically 20% of the net project emission reductions for that commodity sector. This 20% is deducted from your final credit count.',
+    ],
+    next: 'leakage_complete',
+    nextLabel: 'Market leakage assessed →'
+  },
+
+  {
+    id: 'leakage_complete',
+    phase: 'leakage',
+    icon: '✅',
+    category: 'Leakage — Complete',
+    title: 'Total Leakage Deduction Calculation',
+    ref: 'Section 10.4 — Total Leakage',
+    type: 'info_continue',
+    question: 'Sum all leakage types to arrive at the total leakage deduction',
+    explanation: `<strong>The master formula — how your final credit number is calculated:</strong> At each verification event, you run through this calculation to produce the number of net credits (called VCUs — Verified Carbon Units) available for issuance.
+    <br><br>
+    <strong>Important note on the formula:</strong> ΔC_baseline can be negative (if the counterfactual scenario involves land degradation). A negative baseline actually INCREASES your credits because you are preventing an even worse outcome. Do not confuse the direction — always define sign conventions clearly in your spreadsheet.`,
+    formula: 'STEP 1: Gross project removal\n  = ΔC_project_t (change in carbon stocks in project area)\n\nSTEP 2: Deduct baseline\n  = ΔC_project_t − ΔC_baseline_t\n\nSTEP 3: Deduct project emissions\n  − GHG_project_emissions_t\n\nSTEP 4: Deduct leakage\n  − LK_activity_t − LK_market_t\n\nSTEP 5: Apply buffer deduction\n  × (1 − buffer_fraction)\n\n= NET VCUs available for issuance',
+    next: 'monitoring_start',
+    nextLabel: 'Leakage complete — Proceed to Monitoring →'
+  },
+
+  // ============================
+  // PHASE 6: MONITORING
+  // ============================
+  {
+    id: 'monitoring_start',
+    phase: 'monitoring',
+    icon: '📡',
+    category: 'Monitoring Plan',
+    title: 'The Monitoring Plan — Your Ongoing Measurement Rulebook',
+    ref: 'Section 11 — Monitoring',
+    type: 'info_continue',
+    question: 'The Monitoring Plan specifies exactly HOW, WHEN, and by WHOM every parameter will be measured',
+    explanation: `<strong>What is a Monitoring Plan (MP)?</strong> The Monitoring Plan is a formal document (submitted as part of your Project Description) that acts like a detailed instruction manual for every measurement your project will make over its lifetime. Think of it as a protocol that ensures the carbon measurements taken in Year 1 are directly comparable to those in Year 15 or Year 30 — even if different field teams are doing the measuring.
+    <br><br>
+    <strong>Why it matters so much:</strong> Carbon credits are issued based on monitoring data. If your monitoring plan is vague, inconsistently applied, or poorly documented, your VVB auditor will not be able to verify the data, and credit issuance will be delayed or refused. Every monitoring decision made in the field must be traceable back to a specific paragraph in the Monitoring Plan.
+    <br><br>
+    <strong>The Monitoring Plan must be followed exactly.</strong> If a parameter is supposed to be measured annually but gets skipped one year, this must be reported as a "monitoring deviation" and may result in conservative penalties applied to that period's credits.`,
+    requirements: [
+      'For each parameter to be monitored: specify the parameter name, measurement unit, measurement method/instrument, measurement frequency (annual, per verification, continuous), quality control procedure, and the person/role responsible.',
+      'Sampling strategy: Document whether you are using systematic grid sampling, stratified random sampling, or cluster sampling — and why. Include map(s) showing plot locations.',
+      'Data management: Describe how field data is recorded (paper forms, mobile apps, GPS devices), how it is transferred to digital format, who performs quality checks, how data is archived and backed up, and for how long.',
+      'Unplanned event reporting: Define what constitutes an "unplanned project event" (e.g., fire affecting >5% of project area, storm damage to >100 ha, disease outbreak) and describe the notification and reporting procedure to Verra.',
+    ],
+    next: 'monitoring_plots',
+    nextLabel: 'Plan overview understood — Permanent Plot Design →'
+  },
+
+  {
+    id: 'monitoring_plots',
+    phase: 'monitoring',
+    icon: '🌐',
+    category: 'Monitoring Plan',
+    title: 'Permanent Monitoring Plot (PMP) Design',
+    ref: 'Section 11.3 — Permanent Monitoring Plots',
+    type: 'info_continue',
+    question: 'PMPs are the physical sampling units re-measured at every verification event',
+    explanation: `<strong>What is a Permanent Monitoring Plot (PMP)?</strong> A PMP is a defined section of ground — typically a rectangle or circle between 250 and 1,000 m² — that is permanently marked and re-measured at every monitoring event. "Permanent" means the same exact piece of ground is measured every time, not a new random selection each time.
+    <br><br>
+    <strong>Why permanent, not random each time?</strong> Re-measuring the same plots eliminates spatial variability between monitoring events. If you measured random new plots every time, it would be impossible to distinguish real forest growth from the noise of measuring different parts of the forest each time.
+    <br><br>
+    <strong>Role depends on your track:</strong> For Area-Based projects, PMPs are primarily used to calibrate the remote sensing model (ground-truth). For Census-Based projects, PMPs ARE the primary measurement mechanism — carbon is calculated entirely from PMP data.`,
+    requirements: [
+      'Minimum 30 plots per vegetation stratum across the project area.',
+      'Plot size: 250–1,000 m² (common designs: 25m × 10m rectangles, 20m × 20m squares, or circular plots with 8.92m radius = 250 m²).',
+      'Within each plot: measure and record the DBH of every tree above the minimum threshold (typically ≥5 cm DBH), the height of a sample of trees, and the species of every tree.',
+      'Mark each plot centre with permanent buried rebar (metal stake) flush with the ground surface. Record centre GPS coordinates to <3 metre accuracy. Photograph each plot from the centre in 4 cardinal directions at every measurement event.',
+      'Re-measurement frequency: PMPs must be re-measured at least as frequently as verification events. If verifying every 5 years, re-measure PMPs every 5 years minimum.',
+    ],
+    next: 'monitoring_parameters',
+    nextLabel: 'Plot design understood — Define All Parameters →'
+  },
+
+  {
+    id: 'monitoring_parameters',
+    phase: 'monitoring',
+    icon: '📊',
+    category: 'Monitoring Plan',
+    title: 'Complete List of Parameters to Monitor',
+    ref: 'Section 11.4 — Monitored Parameters',
+    type: 'checklist',
+    question: 'Confirm all required monitoring parameters are included in your Monitoring Plan document',
+    items: [
+      { id: 'm1', text: 'Tree biometrics in all PMPs: DBH (measured to nearest mm with a diameter tape or calipers), total height (measured with a clinometer or hypsometer), and species identification for every stem above minimum threshold DBH. This is the core dataset for Carbon-Based quantification.' },
+      { id: 'm2', text: 'Remote sensing imagery updates (Area-Based track): Update your stocking index (e.g., NDVI) values from satellite imagery for the full project area AND the Donor Pool at every monitoring event. Imagery date and cloud cover must be recorded.' },
+      { id: 'm3', text: 'Soil carbon parameters (if SOC pool included): Sample soil cores (typically 0–30 cm depth) from a subset of PMPs at every verification event. Record bulk density, soil organic carbon concentration (%), and note any disturbance events that may affect SOC.' },
+      { id: 'm4', text: 'Project activity data: Record area planted (ha) per planting event, species and provenance of all seedlings used, survival rates at 6 and 12 months post-planting, any fertiliser or pesticide applied (type, rate, area), and all machinery fuel use (litres).' },
+      { id: 'm5', text: 'Disturbance event records: Log all fires (area affected, date, cause), storm/wind damage (area affected), pest or disease outbreaks (species, area affected, severity), and any unplanned vegetation removal. These reduce your credit count for affected areas.' },
+      { id: 'm6', text: 'Leakage belt monitoring (if VMD0054 Activity Displacement applies): Annual satellite imagery review of the defined Leakage Belt polygon. Map and record all land-cover changes (deforestation, clearing, vegetation removal) within the belt.' },
+    ],
+    next: 'monitoring_frequency',
+    nextLabel: 'All parameters confirmed →'
+  },
+
+  {
+    id: 'monitoring_frequency',
+    phase: 'monitoring',
+    icon: '📅',
+    category: 'Monitoring Plan',
+    title: 'Crediting Period & Verification Schedule',
+    ref: 'Section 11.5 — Crediting Period',
+    type: 'info_continue',
+    question: 'How long the project earns credits and how often the books are audited',
+    explanation: `<strong>What is the Crediting Period?</strong> The crediting period is the fixed time window during which your project is eligible to earn and issue VCUs (Verified Carbon Units — the actual carbon credit instrument issued by Verra). Outside this window, no credits can be generated, even if the trees continue growing.
+    <br><br>
+    <strong>What is a Verification Event?</strong> A verification is when an independent auditing firm (your VVB) reviews all your monitoring data, visits the site, checks your calculations, and confirms how many credits you have genuinely earned since the last verification. Only after successful verification does Verra authorise issuance of credits. Think of it as an annual or biennial "audit" like a financial audit, but for carbon.
+    <br><br>
+    <strong>VCU (Verified Carbon Unit):</strong> Each VCU = exactly 1 tonne CO₂ equivalent that has been sequestered, measured, verified, and registered on Verra's public registry. VCUs are the tradeable, serialised units that companies buy to offset their emissions.`,
+    requirements: [
+      'Crediting Period: ARR projects under VCS operate on a single fixed crediting period of up to 40 years from project start date. You register one crediting period — you do not renew it.',
+      'First verification: Cannot happen until at least 1 full year after project start date. Practically, most ARR projects wait 3–5 years before first verification to allow meaningful biomass accumulation that produces enough credits to justify VVB audit costs.',
+      'Subsequent verifications: Must occur at a minimum of every 5 years throughout the crediting period. More frequent verifications (e.g., annual or biennial) are optional and common for larger projects.',
+      'Instrument calibration: All measurement instruments (GPS units, clinometers, calipers, diameter tapes) must be calibrated to manufacturer specifications before each field monitoring campaign. Calibration certificates must be archived.',
+    ],
+    next: 'documentation_start',
+    nextLabel: 'Schedule set — Proceed to Documentation →'
+  },
+
+  // ============================
+  // PHASE 7: DOCUMENTATION
+  // ============================
+  {
+    id: 'documentation_start',
+    phase: 'documentation',
+    icon: '📄',
+    category: 'Project Documentation',
+    title: 'Required Project Documents — Master Checklist',
+    ref: 'VCS Standard Section 3.22',
+    type: 'checklist',
+    question: 'Confirm all required project documents are being prepared — none of these are optional',
+    explanation: `<strong>The document package you submit to Verra must be complete before a VVB will even begin their review.</strong> Each document listed below is a formal requirement under the VCS Standard. Missing or incomplete documents result in automatic "Corrective Action Requests" (CARs) from your VVB — essentially a formal notice that you must fix specific issues before validation can proceed. Every CAR causes delays of weeks to months.`,
+    items: [
+      { id: 'd1', text: 'Project Description (PD): The master document. Must cover: project description, project boundary, eligibility, baseline determination, additionality demonstration, quantification methodology, leakage assessment, monitoring plan, and safeguards. Verra provides a mandatory PD template that must be followed exactly. All sections must be complete — blank sections are not permitted.' },
+      { id: 'd2', text: 'Monitoring Plan (MP): Either embedded in the PD or as a standalone document. Must be detailed enough that an independent team could replicate all measurements without any additional guidance from the project proponent.' },
+      { id: 'd3', text: 'Non-Permanence Risk Report (NPRR): Completed using Verra\'s standardised NPRR Excel tool, available at verra.org. Must be fully filled in with supporting evidence for each risk score. Determines the buffer pool contribution %.' },
+      { id: 'd4', text: 'Quantification Spreadsheets: All carbon stock calculations, uncertainty analyses, leakage calculations, and buffer deductions must be in a fully auditable Excel spreadsheet with transparent, unlocked formulas — no hard-coded numbers, no hidden sheets. Validators need to trace every number back to its source data.' },
+      { id: 'd5', text: 'Stakeholder Consultation Report: Evidence that a 30-day public comment period was conducted (announcement published in local language and on Verra\'s project page). All comments received must be documented along with your responses. This is mandatory even if no comments are received — the report must say "no comments received."' },
+      { id: 'd6', text: 'Land Tenure Documentation: Copies of legal title, long-term lease agreements, landowner consent letters, and/or indigenous community agreements that prove your legal right to conduct project activities and to hold carbon rights over the project area.' },
+    ],
+    next: 'sis_requirement',
+    nextLabel: 'Documents confirmed — Safeguards Information System →'
+  },
+
+  {
+    id: 'sis_requirement',
+    phase: 'documentation',
+    icon: '🌐',
+    category: 'Project Documentation — Mandatory',
+    title: 'Safeguards Information System (SIS) — Mandatory Since 2021',
+    ref: 'VCS Standard — AFOLU Safeguards & SIS Requirement',
+    type: 'info_continue',
+    question: 'All AFOLU projects registered after 2021 must submit information to Verra\'s Safeguards Information System',
+    explanation: `<strong>What is the SIS?</strong> The Safeguards Information System (SIS) is a public database maintained by Verra where all AFOLU (Agriculture, Forestry and Other Land Use) carbon projects must submit information about how they are addressing social and environmental safeguards. "AFOLU" simply means any land-based project — if your project plants trees or restores vegetation, it is AFOLU.
+    <br><br>
+    <strong>Why it was created:</strong> There have been documented cases globally of carbon projects causing harm to local communities — displacing people, restricting access to traditional lands, or damaging local ecosystems — while earning profitable carbon credits. The SIS creates public accountability by requiring projects to disclose how they are preventing these harms.
+    <br><br>
+    <strong>This is NOT optional.</strong> Failure to complete SIS disclosure will block project registration, regardless of how technically perfect your carbon accounting is.`,
+    requirements: [
+      'Complete the VCS AFOLU Safeguards self-assessment tool (available at verra.org). This requires answering questions about social impacts, biodiversity impacts, governance practices, and community benefit-sharing.',
+      'Publish the completed SIS disclosure on Verra\'s public project registry as part of your project registration package.',
+      'Update the SIS disclosure at each verification event. Changes in community relationships, governance structures, or environmental conditions must be reflected in updated disclosures.',
+      'If co-registering with CCB (Climate, Community and Biodiversity) Standards: the CCB audit process substantially covers the SIS requirements, but you must still formally submit the SIS disclosure to Verra separately.',
+    ],
+    next: 'safeguards',
+    nextLabel: 'SIS understood — Review Social Safeguards →'
+  },
+
+  {
+    id: 'safeguards',
+    phase: 'documentation',
+    icon: '🛡️',
+    category: 'Social & Environmental Safeguards',
+    title: 'Social, Environmental & Biodiversity Safeguards',
+    ref: 'VCS AFOLU Requirements & CCB Standards',
+    type: 'info_continue',
+    question: 'Mandatory safeguards that must be embedded in your project design — not optional add-ons',
+    explanation: `<strong>What are safeguards?</strong> Safeguards are the rules that ensure your carbon project does not cause harm to the people living near it or to the local ecosystem, even while it generates carbon credits. The carbon market has been criticised for projects that sequester carbon at the expense of local communities — safeguards are the system's response to that criticism.
+    <br><br>
+    <strong>Basic AFOLU safeguards are mandatory under the VCS Standard regardless of whether you seek CCB co-certification.</strong>
+    <br><br>
+    <strong>What is CCB co-certification?</strong> The Climate, Community and Biodiversity (CCB) Standards, also managed by Verra, is an optional co-certification that verifies your project delivers genuine community and biodiversity benefits beyond carbon. CCB-certified projects command a price premium of $2–10/tonne above standard VCU prices. Not mandatory, but highly recommended commercially.`,
+    requirements: [
+      'SOCIAL — No net negative impacts: Document that communities living in or near the project area have not been displaced, had their customary land access restricted, or experienced reduced access to natural resources as a result of the project. If any impacts occur, they must be compensated or mitigated.',
+      'BIODIVERSITY — No invasive species: All species planted must be either native to the region or well-documented non-invasive introduced species. A botanist or ecologist must review and sign off on the planting species list. Any species flagged as potentially invasive by the IUCN Invasive Species database must be excluded.',
+      'GRIEVANCE MECHANISM: Establish a formal, documented, and publicly accessible process by which local community members can raise complaints or concerns about the project. The mechanism must include: a named contact person, a clear process for logging and responding to complaints, a defined response timeline, and an escalation pathway if complaints are unresolved.',
+      'BENEFIT-SHARING (if CCB): If seeking CCB certification, document how local communities share in project revenues — whether through direct employment, revenue-sharing agreements, community development funds, or other mechanisms.',
+    ],
+    next: 'exante_expost',
+    nextLabel: 'Safeguards understood — Credits: Ex-ante vs Ex-post →'
+  },
+
+  {
+    id: 'exante_expost',
+    phase: 'documentation',
+    icon: '📆',
+    category: 'Project Documentation — Key Concept',
+    title: 'Critical: Credits Are Issued AFTER Verification, Not Before',
+    ref: 'VCS Standard — Credit Issuance Process',
+    type: 'info_continue',
+    question: 'Understanding the difference between projected (ex-ante) and verified (ex-post) carbon credits',
+    explanation: `<strong>This is one of the most common misunderstandings in carbon project development — and it affects how you structure agreements with buyers.</strong>
+    <br><br>
+    <strong>"Ex-ante" means "in advance" or "projected":</strong> Before any credits are issued, you can estimate how many credits your project will generate over its lifetime. This estimate (calculated from your quantification model) is your ex-ante credit projection. It is used for feasibility studies, investor pitches, and forward contract negotiations. IT IS NOT REAL MONEY YET — it is a forecast.
+    <br><br>
+    <strong>"Ex-post" means "after the fact" or "verified":</strong> Credits are only actually issued AFTER a VVB auditor has reviewed real monitoring data from real trees that have actually grown, confirmed the methodology was correctly applied, and Verra has reviewed and approved the verification report. Only after all these steps does Verra issue actual VCUs into your registry account.
+    <br><br>
+    <strong>Why this matters for your clients:</strong> If a company pays you upfront based on your ex-ante projections and then your first verification produces 30% fewer credits than projected (due to drought, unexpected mortality, or methodology issues), you may face delivery shortfalls and contractual penalties. Structure contracts carefully.`,
+    requirements: [
+      'Never represent projected (ex-ante) credits as equivalent to verified (ex-post) credits in commercial agreements. Make the distinction explicit.',
+      'If selling "forward" credits (selling before verification): Ensure your contracts contain force majeure clauses, delivery adjustment mechanisms, and clear language that delivery is contingent on verified outcomes.',
+      'Understand the typical timeline: Project registration → wait for biomass to grow (3–5 years minimum) → first monitoring campaign → VVB audit and site visit (3–6 months) → Verra review (1–3 months) → VCUs issued. Total time from registration to first credit issuance: often 4–7 years.',
+      'Buffer credits are separate from tradeable credits: The buffer contribution is withheld and never sold. Your tradeable credit count = verified gross credits × (1 − buffer fraction) − leakage deductions.',
+    ],
+    next: 'validation_process',
+    nextLabel: 'Understood — VVB Validation Process →'
+  },
+
+  {
+    id: 'validation_process',
+    phase: 'documentation',
+    icon: '🔏',
+    category: 'Validation & Registration',
+    title: 'The VVB Validation Process — Your Independent Third-Party Audit',
+    ref: 'VCS Standard — Validation Requirements',
+    type: 'info_continue',
+    question: 'Validation is the independent audit that confirms your project design meets VM0047 before any credits are ever issued',
+    explanation: `<strong>What is a VVB?</strong> VVB stands for Validation/Verification Body. It is an independent organisation (a specialised environmental auditing firm) that has been formally accredited by Verra to audit carbon projects. Think of them as the carbon equivalent of a financial auditing firm (like PwC or Deloitte) — they have no financial interest in your project and must objectively assess whether it meets all requirements.
+    <br><br>
+    <strong>Validation vs Verification — these are different:</strong>
+    <br>• <strong>Validation</strong> happens ONCE, before the first credit issuance. The VVB reviews your Project Description and confirms the project DESIGN is sound and compliant with VM0047.
+    <br>• <strong>Verification</strong> happens at every monitoring event thereafter. The VVB reviews your actual monitoring data and confirms the RESULTS are accurately calculated and compliant.
+    <br><br>
+    <strong>CARs and CLs:</strong> During validation/verification, the VVB will issue "Corrective Action Requests" (CARs) for significant non-compliances that must be fixed before the audit can close, and "Clarification Requests" (CLs) for issues that need explanation. Resolving these takes time — budget 3–12 months for a full validation cycle including CAR/CL resolution.`,
+    requirements: [
+      'Select your VVB early: Engage a VVB before finalising your Project Description. Many VVBs offer a preliminary screening or scoping call to flag obvious issues before you submit. Verra\'s approved VVB list is at verra.org.',
+      'VVB site visit: The VVB must conduct at least one physical site visit to your project area. They will inspect land use history evidence, interview community members, observe field measurement techniques, and check GPS plot locations. Budget travel and accommodation costs for the VVB team.',
+      'Validation Report and CARs: The VVB will issue a draft Validation Report listing all CARs (mandatory fixes) and CLs (clarifications needed). You must address every CAR with evidence before the validation report is finalised. Some CARs require additional field work.',
+      'Verra registration review: After the VVB finalises the Validation Report, submit it to Verra along with all project documents. Verra conducts a completeness check (confirms all required documents are present and the correct templates were used). Upon approval, Verra registers the project and assigns a project ID on the public registry.',
+    ],
+    next: 'final_checklist',
+    nextLabel: 'Process understood — Final Pre-Submission Review →'
+  },
+
+  {
+    id: 'final_checklist',
+    phase: 'documentation',
+    icon: '🏆',
+    category: 'Final Compliance Review',
+    title: 'Pre-Submission Final Compliance Checklist',
+    ref: 'All VM0047 Sections',
+    type: 'checklist',
+    question: 'Final review before submitting to Verra — tick each item only when fully confirmed',
+    items: [
+      { id: 'f1', text: 'Project Start Date formally established with physical evidence (dated photographs, GPS records, activity logs) of the first ground-level project activity.' },
+      { id: 'f2', text: 'Land eligibility confirmed: 10-year rolling lookback evidence (satellite time series and/or government records) proving non-forested or degraded status pre-dating the project start date.' },
+      { id: 'f3', text: 'Project boundary fully delineated: GIS shapefile (.shp) or KMZ file created, all internal exclusions mapped, total area calculated in hectares to 2 decimal places.' },
+      { id: 'f4', text: 'Carbon pools and GHG sources selected and justified: every inclusion and exclusion documented with reasoning in the PD.' },
+      { id: 'f5', text: 'Additionality fully established: Regulatory Surplus Test passed AND either Dynamic Performance Benchmark (Area-Based) or Investment/Barrier Analysis (Census-Based) completed and documented.' },
+      { id: 'f6', text: 'Carbon quantification methodology finalised: Remote Sensing calibration plan (Area-Based) OR allometric equations selected and justified with tier selection (Census-Based).' },
+      { id: 'f7', text: 'Leakage assessed via VMD0054: Activity displacement leakage mapped (or de minimis justification documented) AND market leakage assessed with 5% threshold analysis.' },
+      { id: 'f8', text: 'Non-Permanence Risk Report (NPRR) completed; buffer pool percentage determined and applied to quantification spreadsheet.' },
+      { id: 'f9', text: 'Monitoring Plan complete: All parameters defined, PMP network designed with statistical justification, 40-year crediting period timeline documented, instrument calibration protocols specified.' },
+      { id: 'f10', text: 'Stakeholder consultation completed: 30-day public comment period conducted and documented, FPIC obtained from all relevant indigenous and local communities, Stakeholder Consultation Report finalised.' },
+      { id: 'f11', text: 'Safeguards Information System (SIS) disclosure completed and ready for upload to Verra project registry.' },
+      { id: 'f12', text: 'VVB selected and engaged: Preliminary scoping completed, all project documents transmitted to VVB for validation review.' },
+    ],
+    next: 'complete',
+    nextLabel: 'All confirmed — View Project Summary →'
+  },
+
+  // ============================
+  // COMPLETE
+  // ============================
+  {
+    id: 'complete',
+    phase: 'documentation',
+    icon: '🎉',
+    category: 'Complete',
+    title: 'VM0047 Compliance Assessment Complete',
+    ref: 'Full Methodology',
+    type: 'complete',
+  },
+];
+
+// ======================================================
+// STATE
+// ======================================================
+let currentStepId = 'start';
+let history = [];
+let historyIds = [];
+let answers = {};
+let completedPhases = new Set();
+let stepCount = 0;
+let userTrack = 'Area';
+
+function getStep(id) {
+  return steps.find(s => s.id === id);
+}
+
+// ======================================================
+// RENDER
+// ======================================================
+function render() {
+  const step = getStep(currentStepId);
+  if (!step) { console.error('Step not found:', currentStepId); return; }
+
+  // -------------------------------------------------------
+  // BUG FIX: Router handling — replace the LAST historyId entry
+  // (the router itself) so Back doesn't land on the blank router card
+  // -------------------------------------------------------
+  if (step.type === 'router') {
+    const targetId = userTrack === 'Area' ? step.routeArea : step.routeCensus;
+    // Replace the router's own ID in history so Back skips over it
+    if (historyIds.length > 0) {
+      historyIds[historyIds.length - 1] = historyIds[historyIds.length - 1]; // keep the PREVIOUS step
+    }
+    currentStepId = targetId;
+    return render();
+  }
+
+  renderPhaseNav(step.phase);
+  renderBreadcrumb(step);
+  renderProgress();
+
+  const container = document.getElementById('step-container');
+  container.innerHTML = '';
+
+  if (step.type === 'stop')     { container.innerHTML = renderStop(step);    return; }
+  if (step.type === 'complete') { container.innerHTML = renderComplete();     return; }
+
+  container.innerHTML = renderCard(step);
+}
+
+function renderPhaseNav(activePhase) {
+  const nav = document.getElementById('phase-nav');
+  nav.innerHTML = phases.map(p => {
+    let cls = 'phase-tab';
+    if (p.id === activePhase) cls += ' active';
+    else if (completedPhases.has(p.id)) cls += ' completed';
+    return `<div class="${cls}">${p.label}</div>`;
+  }).join('');
+}
+
+function renderBreadcrumb(step) {
+  const bc = document.getElementById('breadcrumb');
+  const trail = [
+    { label: 'VM0047' },
+    { label: phases.find(p => p.id === step.phase)?.label || '' },
+    { label: step.title, current: true }
+  ];
+  bc.innerHTML = trail.map((item, i) =>
+    `<span class="bc-item${item.current ? ' current' : ''}">${item.label}</span>${i < trail.length - 1 ? '<span class="bc-sep">›</span>' : ''}`
+  ).join('');
+}
+
+function renderProgress() {
+  const fill = document.getElementById('prog-fill');
+  const count = document.getElementById('prog-count');
+  // Show step count rather than unreliable % (two different tracks have different step counts)
+  count.textContent = `Step ${stepCount}`;
+  // Progress bar: show which phases are completed vs total
+  const completedCount = completedPhases.size;
+  const totalPhases = phases.length;
+  const pct = Math.round((completedCount / totalPhases) * 100);
+  fill.style.width = pct + '%';
+}
+
+function renderCard(step) {
+  let body = '';
+  const explanationHtml = step.explanation ? `<div class="question-explanation">${step.explanation}</div>` : '';
+
+  if (step.type === 'choice') {
+    const letters = ['A','B','C','D','E'];
+    body = `
+      <div class="question-text">${step.question}</div>
+      ${explanationHtml}
+      <div class="choices">
+        ${step.choices.map((c, i) => `
+          <button class="choice-btn${c.danger ? ' danger' : ''}" onclick="handleChoice('${c.next}', '${step.id}', '${c.label.replace(/'/g,"\\'")}', '${c.id}')">
+            <div class="choice-letter">${letters[i]}</div>
+            <div class="choice-content">
+              <div class="choice-label">${c.label} ${c.tag ? `<span class="tag${c.tag.includes('v1') ? ' new' : ''}">${c.tag}</span>` : ''}</div>
+              <div class="choice-desc">${c.desc}</div>
+            </div>
+          </button>`).join('')}
+      </div>
+    `;
+  } else if (step.type === 'checklist') {
+    body = `
+      <div class="question-text">${step.question}</div>
+      ${explanationHtml}
+      <p class="multi-select-note">// Tick each item to confirm — ALL boxes must be checked to continue</p>
+      <ul class="checklist" id="checklist-${step.id}">
+        ${step.items.map(item => `
+          <li id="ci-${item.id}" onclick="toggleCheck('${item.id}', '${step.id}')">
+            <div class="check-box" id="cb-${item.id}"></div>
+            <span>${item.text}</span>
+          </li>`).join('')}
+      </ul>
+      <p class="checklist-note">Re-check any items after using Back if you return to this step.</p>
+      <div class="btn-row">
+        ${history.length > 0 ? `<button class="btn-secondary" onclick="goBack()">← Back</button>` : ''}
+        <button class="btn-continue" id="continue-btn" onclick="handleContinue('${step.next}')" disabled>
+          ${step.nextLabel || 'Continue →'}
+        </button>
+      </div>
+    `;
+  } else if (step.type === 'info_continue') {
+    let reqHtml = '';
+    if (step.requirements && step.requirements.length) {
+      reqHtml = `<div class="requirement-box">
+        <h4>Requirements</h4>
+        <ul class="req-list">${step.requirements.map(r => `<li>${r}</li>`).join('')}</ul>
+      </div>`;
+    }
+    let warningHtml = step.warning ? `<div class="warning-box"><span class="warning-icon">⚠️</span><div class="warning-text">${step.warning}</div></div>` : '';
+    let infoHtml = step.info ? `<div class="info-box"><span style="font-size:18px;flex-shrink:0;margin-top:2px">💡</span><div class="info-text">${step.info}</div></div>` : '';
+    let formulaHtml = step.formula ? `<div class="formula-box"><div class="f-label">// Formula</div>${step.formula.replace(/\n/g, '<br>')}</div>` : '';
+
+    body = `
+      <div class="question-text">${step.question}</div>
+      ${explanationHtml}
+      ${reqHtml}
+      ${formulaHtml}
+      ${warningHtml}
+      ${infoHtml}
+      <div class="btn-row">
+        ${history.length > 0 ? `<button class="btn-secondary" onclick="goBack()">← Back</button>` : ''}
+        <button class="btn-continue" onclick="handleContinue('${step.next}')">
+          ${step.nextLabel || 'Continue →'}
+        </button>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="card">
+      <div class="card-header">
+        <div class="step-icon">${step.icon}</div>
+        <div class="step-meta">
+          <div class="step-category">${step.category.toUpperCase()}</div>
+          <div class="step-title">${step.title}</div>
+          <div class="step-ref">${step.ref}</div>
+        </div>
+      </div>
+      <div class="card-body">
+        ${body}
+        ${renderHistory()}
+      </div>
+    </div>`;
+}
+
+function renderStop(step) {
+  const fixHtml = step.fix ? `<div class="stop-fix">🔧 <strong>What you can do:</strong> ${step.fix}</div>` : '';
+  return `
+    <div class="card">
+      <div class="card-body">
+        <div class="stop-screen">
+          <div class="stop-icon">🚫</div>
+          <h2>${step.message}</h2>
+          <p>${step.detail}</p>
+          ${fixHtml}
+          <div class="btn-row" style="justify-content:center;gap:12px">
+            ${historyIds.length > 0 ? `<button class="btn-secondary" onclick="goBack()">← Go Back & Reconsider</button>` : ''}
+            <button class="btn-continue" onclick="restartProject()">↺ Start Over</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderComplete() {
+  return `
+    <div class="card">
+      <div class="card-body">
+        <div class="success-screen">
+          <div class="success-icon">🌳</div>
+          <h2>Methodology Compliance Complete</h2>
+          <p>You have navigated all requirements of VM0047 v1.1 using the <strong>${userTrack}-Based Approach</strong>. Your project design covers every mandatory element.</p>
+          <div class="summary-grid">
+            <div class="summary-card"><div class="sc-label">Methodology</div><div class="sc-value">VM0047 v1.1 (2025)</div></div>
+            <div class="summary-card"><div class="sc-label">Selected Track</div><div class="sc-value">${userTrack}-Based Approach</div></div>
+            <div class="summary-card"><div class="sc-label">Credit Type</div><div class="sc-value">VCUs (Verified Carbon Units)</div></div>
+            <div class="summary-card"><div class="sc-label">Crediting Period</div><div class="sc-value">Up to 40 years fixed</div></div>
+            <div class="summary-card"><div class="sc-label">Leakage Module</div><div class="sc-value">VMD0054</div></div>
+            <div class="summary-card"><div class="sc-label">Next Step</div><div class="sc-value">Submit PD package to VVB for Validation</div></div>
+          </div>
+          <br>
+          <button class="btn-continue" onclick="restartProject()" style="margin-top:16px">↺ Start New Assessment</button>
+        </div>
+        ${renderHistory()}
+      </div>
+    </div>`;
+}
+
+function renderHistory() {
+  if (history.length === 0) return '';
+  const scrollId = 'ph-scroll';
+  setTimeout(() => {
+    const el = document.getElementById(scrollId);
+    if (el) el.scrollTop = el.scrollHeight;
+  }, 50);
+  return `
+    <div class="path-history">
+      <div class="path-history-header">
+        <h4>// Decision Path</h4>
+        <span class="path-history-count">${history.length} step${history.length !== 1 ? 's' : ''} completed</span>
+      </div>
+      <div class="path-history-scroll" id="${scrollId}">
+        ${history.map((h, i) => `
+          <div class="history-item">
+            <span class="hi-step">${String(i+1).padStart(2,'0')}</span>
+            <span>${h.title}${h.answer ? ` <strong style="color:var(--forest)">&#8594; ${h.answer}</strong>` : ''}</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+// ======================================================
+// HANDLERS
+// ======================================================
+window.handleChoice = function(nextId, stepId, choiceLabel, choiceId) {
+  // Safety guard — protect against broken next IDs
+  if (!nextId || !getStep(nextId)) {
+    console.error('Invalid next step ID:', nextId);
+    return;
+  }
+
+  // Track which approach was selected (only one place this is set)
+  if (stepId === 'quantification_approach') {
+    userTrack = choiceId === 'A' ? 'Area' : 'Census';
+  }
+
+  historyIds.push(currentStepId);
+  const step = getStep(currentStepId);
+  history.push({ title: step.title, answer: choiceLabel });
+  answers[stepId] = choiceLabel;
+  if (step.phase) completedPhases.add(step.phase);
+  stepCount++;
+  currentStepId = nextId;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  render();
+};
+
+window.handleContinue = function(nextId) {
+  // Safety guard
+  if (!nextId) {
+    console.error('handleContinue called with no nextId');
+    return;
+  }
+  // Routers don't need a valid getStep check because they are in the steps array
+  historyIds.push(currentStepId);
+  const step = getStep(currentStepId);
+  history.push({ title: step.title });
+  if (step.phase) completedPhases.add(step.phase);
+  stepCount++;
+  currentStepId = nextId;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  render();
+};
+
+// BUG FIX: Pass stepId so we can check the right step's items
+window.toggleCheck = function(itemId, stepId) {
+  const li = document.getElementById(`ci-${itemId}`);
+  const cb = document.getElementById(`cb-${itemId}`);
+  if (!li || !cb) return;
+  li.classList.toggle('checked');
+  cb.textContent = li.classList.contains('checked') ? '✓' : '';
+
+  const step = getStep(stepId || currentStepId);
+  if (!step || !step.items) return;
+  const allChecked = step.items.every(item => {
+    const el = document.getElementById(`ci-${item.id}`);
+    return el && el.classList.contains('checked');
+  });
+  const btn = document.getElementById('continue-btn');
+  if (btn) btn.disabled = !allChecked;
+};
+
+window.goBack = function() {
+  if (historyIds.length === 0) return;
+  history.pop();
+  stepCount = Math.max(0, stepCount - 1);
+  currentStepId = historyIds.pop();
+  // If we land on a router, skip back one more step
+  const step = getStep(currentStepId);
+  if (step && step.type === 'router') {
+    window.goBack();
+    return;
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  render();
+};
+
+window.restartProject = function() {
+  currentStepId = 'start';
+  history = [];
+  historyIds = [];
+  answers = {};
+  completedPhases = new Set();
+  stepCount = 0;
+  userTrack = 'Area';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  render();
+};
+
+// ======================================================
+// INIT
+// ======================================================
+render();
+</script>
+</body>
+</html>
