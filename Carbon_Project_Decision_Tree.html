@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VM0033 Blue Carbon Decision Tree</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  /* ===== RESET & BASE ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ocean-deep:   #0a1628;
+    --ocean-mid:    #0f2240;
+    --ocean-light:  #1a3a5c;
+    --wave:         #1e5f8a;
+    --foam:         #4da6c8;
+    --sea-glass:    #7ecfc2;
+    --sand:         #f0e6d3;
+    --driftwood:    #c4a882;
+    --kelp:         #2d6a4f;
+    --kelp-bright:  #52b788;
+    --danger:       #c0392b;
+    --danger-light: #fdecea;
+    --warning:      #e67e22;
+    --text-light:   #e8f4f8;
+    --text-muted:   #7fb3c8;
+    --card-bg:      #ffffff;
+    --border:       #d8e8ef;
+    --shadow:       0 8px 32px rgba(10,22,40,0.12);
+    --shadow-lg:    0 24px 64px rgba(10,22,40,0.18);
+    --radius:       16px;
+    --radius-sm:    10px;
+    --transition:   0.25s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--ocean-deep);
+    color: var(--text-light);
+    min-height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ===== ANIMATED BACKGROUND ===== */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 80%, rgba(30,95,138,0.35) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 20%, rgba(77,166,200,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(126,207,194,0.06) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== SIDEBAR ===== */
+  #sidebar {
+    width: 280px;
+    min-height: 100vh;
+    background: rgba(15,34,64,0.95);
+    backdrop-filter: blur(20px);
+    border-right: 1px solid rgba(77,166,200,0.15);
+    display: flex;
+    flex-direction: column;
+    padding: 32px 20px;
+    gap: 32px;
+    position: relative;
+    z-index: 10;
+    flex-shrink: 0;
+  }
+
+  .sidebar-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .sidebar-brand h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.7rem;
+    color: var(--text-light);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .sidebar-brand h1 span { color: var(--sea-glass); font-style: italic; }
+
+  .sidebar-brand p {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--text-muted);
+    font-weight: 500;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .wave-divider {
+    height: 2px;
+    background: linear-gradient(90deg, var(--foam), var(--sea-glass), transparent);
+    border-radius: 2px;
+    opacity: 0.4;
+  }
+
+  /* Phase navigation */
+  .phase-nav { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+
+  .phase-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: rgba(126,207,194,0.4);
+    transition: var(--transition);
+    cursor: default;
+    position: relative;
+  }
+
+  .phase-item.active {
+    background: rgba(77,166,200,0.18);
+    color: var(--text-light);
+    border: 1px solid rgba(77,166,200,0.3);
+  }
+
+  .phase-item.done { color: var(--sea-glass); }
+
+  .phase-dot {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6rem;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    transition: var(--transition);
+  }
+
+  .phase-item.active .phase-dot {
+    background: var(--foam);
+    border-color: var(--foam);
+    color: var(--ocean-deep);
+  }
+
+  .phase-item.done .phase-dot {
+    background: var(--kelp-bright);
+    border-color: var(--kelp-bright);
+    color: white;
+  }
+
+  .phase-label { flex: 1; }
+  .phase-sublabel {
+    display: block;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    font-weight: 400;
+    margin-top: 1px;
+  }
+
+  .phase-item.active .phase-sublabel { color: var(--foam); }
+
+  /* Progress bar */
+  .progress-section { margin-top: auto; }
+
+  .progress-label {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .progress-bar-track {
+    height: 4px;
+    background: rgba(77,166,200,0.15);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--foam), var(--sea-glass));
+    border-radius: 4px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .sidebar-footer {
+    background: rgba(77,166,200,0.07);
+    border: 1px solid rgba(77,166,200,0.15);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+  }
+
+  .sidebar-footer p { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 4px; }
+  .sidebar-footer strong { font-size: 0.8rem; color: var(--text-light); display: block; }
+  .sidebar-footer span { font-size: 0.65rem; color: var(--text-muted); font-family: 'DM Mono', monospace; }
+
+  /* ===== MAIN CONTENT ===== */
+  #main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    position: relative;
+    z-index: 1;
+    overflow-y: auto;
+  }
+
+  /* ===== CARD ===== */
+  .card {
+    background: var(--card-bg);
+    color: var(--ocean-deep);
+    border-radius: 24px;
+    box-shadow: var(--shadow-lg);
+    width: 100%;
+    max-width: 720px;
+    min-height: 560px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: cardIn 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(20px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0)    scale(1); }
+  }
+
+  .card-header {
+    padding: 24px 32px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(135deg, #f8fbfd, #eef6fa);
+  }
+
+  .phase-tag {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--wave);
+    font-family: 'DM Mono', monospace;
+    background: rgba(30,95,138,0.1);
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .step-counter {
+    font-size: 0.72rem;
+    color: #8aacbe;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .card-body {
+    padding: 32px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.75rem;
+    color: var(--ocean-deep);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  .card-description {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: #3a5a70;
+    white-space: pre-wrap;
+  }
+
+  /* Jargon buster */
+  .jargon-box {
+    background: linear-gradient(135deg, #edf7fb, #e8f4f0);
+    border: 1px solid rgba(30,95,138,0.15);
+    border-left: 3px solid var(--foam);
+    border-radius: var(--radius-sm);
+    padding: 18px 20px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .jargon-icon {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .jargon-term {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--wave);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .jargon-keyword {
+    background: white;
+    color: var(--ocean-mid);
+    border-radius: 4px;
+    padding: 1px 7px;
+    font-size: 0.72rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  .jargon-definition {
+    font-size: 0.88rem;
+    color: #2a4d5e;
+    line-height: 1.6;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 12px; margin-top: auto; padding-top: 8px; }
+
+  .option-btn {
+    width: 100%;
+    padding: 16px 20px;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    transition: var(--transition);
+    text-align: left;
+    border: 2px solid transparent;
+  }
+
+  .option-btn .btn-text { flex: 1; }
+
+  .option-btn .btn-icon {
+    font-size: 1rem;
+    flex-shrink: 0;
+    transition: transform var(--transition);
+  }
+
+  .option-btn.primary {
+    background: white;
+    border-color: #cce0ed;
+    color: var(--ocean-deep);
+  }
+
+  .option-btn.primary:hover {
+    border-color: var(--foam);
+    background: #f0f9fd;
+    box-shadow: 0 4px 16px rgba(77,166,200,0.2);
+    transform: translateY(-1px);
+  }
+
+  .option-btn.primary:hover .btn-icon { transform: translateX(4px); }
+
+  .option-btn.success {
+    background: var(--kelp);
+    color: white;
+    border-color: var(--kelp);
+  }
+
+  .option-btn.success:hover {
+    background: var(--kelp-bright);
+    border-color: var(--kelp-bright);
+    box-shadow: 0 6px 20px rgba(82,183,136,0.35);
+    transform: translateY(-2px);
+  }
+
+  .option-btn.danger {
+    background: white;
+    border-color: #f5c6c0;
+    color: #8b2517;
+  }
+
+  .option-btn.danger:hover {
+    background: #fff5f4;
+    border-color: var(--danger);
+    transform: translateY(-1px);
+  }
+
+  /* Back button */
+  .back-btn {
+    background: none;
+    border: none;
+    color: #8aacbe;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: color var(--transition);
+    padding: 4px 0;
+  }
+
+  .back-btn:hover { color: var(--wave); }
+
+  /* ===== REJECTION SCREEN ===== */
+  .rejection-card {
+    background: var(--card-bg);
+    color: var(--ocean-deep);
+    border-radius: 24px;
+    box-shadow: var(--shadow-lg);
+    width: 100%;
+    max-width: 600px;
+    overflow: hidden;
+    animation: cardIn 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .rejection-header {
+    background: var(--danger);
+    padding: 40px;
+    text-align: center;
+  }
+
+  .rejection-icon { font-size: 4rem; display: block; margin-bottom: 8px; }
+
+  .rejection-body { padding: 36px; text-align: center; }
+  .rejection-body h2 { font-family: 'DM Serif Display', serif; font-size: 1.8rem; margin-bottom: 20px; color: var(--ocean-deep); }
+
+  .rejection-message {
+    background: var(--danger-light);
+    border: 1px solid #f5c6c0;
+    border-radius: var(--radius-sm);
+    padding: 18px 20px;
+    text-align: left;
+    color: #7b1a10;
+    font-size: 0.95rem;
+    line-height: 1.65;
+    margin-bottom: 24px;
+  }
+
+  .rejection-sub { color: #5a7a8a; font-size: 0.9rem; margin-bottom: 28px; }
+
+  .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  .btn-secondary {
+    padding: 12px 22px;
+    background: #edf0f2;
+    color: #2a4a5e;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .btn-secondary:hover { background: #dde4e8; }
+
+  .btn-primary-lg {
+    padding: 12px 24px;
+    background: var(--wave);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .btn-primary-lg:hover { background: var(--ocean-light); box-shadow: 0 4px 16px rgba(30,95,138,0.3); }
+
+  /* ===== SUCCESS SCREEN ===== */
+  .success-card {
+    background: var(--card-bg);
+    color: var(--ocean-deep);
+    border-radius: 24px;
+    box-shadow: var(--shadow-lg);
+    width: 100%;
+    max-width: 720px;
+    overflow: hidden;
+    animation: cardIn 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .success-header {
+    background: linear-gradient(135deg, var(--kelp), var(--wave));
+    padding: 40px;
+    text-align: center;
+    color: white;
+  }
+
+  .success-icon { font-size: 4rem; display: block; margin-bottom: 12px; }
+  .success-header h1 { font-family: 'DM Serif Display', serif; font-size: 2rem; letter-spacing: -0.02em; margin-bottom: 8px; }
+  .success-header p { font-size: 0.95rem; opacity: 0.85; }
+
+  .success-body { padding: 36px; }
+  .success-body h3 { font-family: 'DM Serif Display', serif; font-size: 1.3rem; margin-bottom: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+
+  .equation-box {
+    background: var(--ocean-deep);
+    border-radius: var(--radius-sm);
+    padding: 24px;
+    text-align: center;
+    margin: 16px 0;
+  }
+
+  .equation {
+    font-family: 'DM Mono', monospace;
+    font-size: 1.3rem;
+    color: var(--sea-glass);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .equation sub { font-size: 0.6em; }
+
+  .equation-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 16px 0 28px;
+  }
+
+  .eq-item {
+    background: #f4f8fb;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 0.83rem;
+    line-height: 1.5;
+    color: #3a5a70;
+  }
+
+  .eq-item strong { display: block; font-family: 'DM Mono', monospace; font-size: 0.78rem; color: var(--ocean-mid); margin-bottom: 3px; }
+  .eq-item.full { grid-column: 1 / -1; }
+
+  .btn-success-lg {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--kelp), var(--kelp-bright));
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-success-lg:hover { box-shadow: 0 8px 24px rgba(45,106,79,0.35); transform: translateY(-2px); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    body { flex-direction: column; overflow: auto; }
+
+    #sidebar {
+      width: 100%;
+      min-height: auto;
+      flex-direction: row;
+      flex-wrap: wrap;
+      padding: 16px;
+      gap: 12px;
+      border-right: none;
+      border-bottom: 1px solid rgba(77,166,200,0.15);
+    }
+
+    .sidebar-brand h1 { font-size: 1.2rem; }
+    .wave-divider { display: none; }
+    .phase-nav { flex-direction: row; flex-wrap: wrap; gap: 6px; flex: unset; }
+    .phase-item { padding: 7px 10px; font-size: 0.75rem; }
+    .phase-sublabel { display: none; }
+    .progress-section { flex: 1; min-width: 100%; }
+    .sidebar-footer { display: none; }
+
+    #main { padding: 16px; align-items: flex-start; }
+    .card-title { font-size: 1.35rem; }
+    .equation { font-size: 1rem; }
+    .equation-grid { grid-template-columns: 1fr; }
+    .eq-item.full { grid-column: 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sidebar-brand">
+    <h1>Blue <span>Carbon</span></h1>
+    <p>VM0033 · Decision Tree</p>
+  </div>
+
+  <div class="wave-divider"></div>
+
+  <nav class="phase-nav" id="phaseNav"></nav>
+
+  <div class="progress-section">
+    <div class="progress-label">
+      <span>Progress</span>
+      <span id="progressText">0 / 15 steps</span>
+    </div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <p>Based on:</p>
+    <strong>VCS Methodology VM0033 v2.1</strong>
+    <span>Tidal Wetland & Seagrass Restoration</span>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main id="main"></main>
+
+<script>
+// ===== DATA =====
+const PHASES = [
+  { num: 1, label: "Phase 1", sub: "Applicability" },
+  { num: 2, label: "Phase 2", sub: "Additionality & Baseline" },
+  { num: 3, label: "Phase 3", sub: "Pools & Sources" },
+  { num: 4, label: "Phase 4", sub: "Baseline Emissions" },
+  { num: 5, label: "Phase 5", sub: "Project Emissions" },
+  { num: 6, label: "Phase 6", sub: "Final Calculations" },
+];
+
+const STEPS = {
+  s1_wetland_type: {
+    phase: 1,
+    phaseTitle: "Phase 1 · Applicability",
+    title: "1.1 Does your project restore a tidal wetland?",
+    description: "Your project area must target specific coastal ecosystems. The methodology officially applies to tidal marshes, seagrass meadows, and tidal forested wetlands (such as mangrove forests).",
+    jargon: { term: "Tidal Wetland", definition: "An area where the land meets the sea, influenced by the ebb and flow of ocean tides. This includes salt marshes (grassy), mangroves (trees), and seagrasses (underwater plants)." },
+    options: [
+      { label: "Yes — it targets one of these ecosystems.", next: "s1_activities", type: "primary" },
+      { label: "No — it's a freshwater, inland, or upland wetland.", type: "danger", reject: "Stop. This methodology (VM0033) is strictly limited to tidal and coastal wetlands. You may need to look into a different VCS methodology for inland or freshwater peatlands." }
+    ]
+  },
+  s1_activities: {
+    phase: 1,
+    phaseTitle: "Phase 1 · Applicability",
+    title: "1.2 Are you performing eligible restoration activities?",
+    description: "To generate carbon credits, your project must actively intervene to improve the ecosystem. Do your activities include creating/restoring hydrology (e.g., removing tidal barriers), altering sediment supply, changing salinity, improving water quality, introducing native plants, or improving management practices?",
+    jargon: { term: "Restoring Hydrology", definition: "Fixing the natural flow of water. Think of it like unclogging an artery — if humans built a dam or dike that stopped the tides from reaching a marsh, knocking a hole in that dike to let the ocean back in is 'restoring hydrology'." },
+    options: [
+      { label: "Yes — project includes at least one eligible activity.", next: "s1_negative_conditions", type: "primary" },
+      { label: "No — our work doesn't match any of these.", type: "danger", reject: "Stop. Your project activities do not match the approved list for tidal wetland restoration under VM0033." }
+    ]
+  },
+  s1_negative_conditions: {
+    phase: 1,
+    phaseTitle: "Phase 1 · Applicability",
+    title: "1.3 Does your project violate any negative conditions?",
+    description: "The methodology strictly prohibits certain harmful activities. Are you lowering the water table (unless converting open water to a wetland), applying nitrogen fertilizers, engaging in commercial forestry, burning organic soils, or does the project qualify as an IFM/REDD forestry project?",
+    jargon: { term: "Lowering the Water Table", definition: "Draining water out of the soil. When wetland soil dries out, oxygen gets in and bacteria eat the stored carbon, releasing it as CO₂. The methodology forbids this because it creates massive emissions." },
+    options: [
+      { label: "No — we are NOT doing any of those harmful things.", next: "s1_leakage", type: "primary" },
+      { label: "Yes — we are doing one or more of those.", type: "danger", reject: "Stop. Your project violates the negative applicability conditions. Things like nitrogen fertilizers or draining soils disqualify you from this specific methodology." }
+    ]
+  },
+  s1_leakage: {
+    phase: 1,
+    phaseTitle: "Phase 1 · Applicability",
+    title: "1.4 Does the pre-project land use cause Activity-Shifting Leakage?",
+    description: "We need to know what the land was used for before you started. Was the land abandoned for 2+ years, commercially unprofitable, or under a land use that won't just move somewhere else (like subsistence harvesting)?",
+    jargon: { term: "Activity-Shifting Leakage", definition: "The 'Squeezing a Balloon' effect. If your project area was a profitable cattle farm and you flood it to make a wetland, the farmer might just go cut down a forest next door. The carbon emissions just 'leaked' to the property next door. Your project must prove this won't happen." },
+    options: [
+      { label: "Yes — the land was abandoned or won't displace harmful activities.", next: "s2_additionality", type: "primary" },
+      { label: "No — our project will force a commercial operation to relocate.", type: "danger", reject: "Stop. Your project will cause unacceptable 'Activity-Shifting Leakage'. You cannot claim carbon credits if your project just pushes the carbon-emitting activity to a neighboring piece of land." }
+    ]
+  },
+  s2_additionality: {
+    phase: 2,
+    phaseTitle: "Phase 2 · Additionality & Baseline",
+    title: "2.1 Can you demonstrate Additionality?",
+    description: "You must apply VCS Module VMD0052 to prove the project wouldn't happen without carbon finance. If the restoration is required by local law, or if it's already highly profitable without carbon credits, it does not qualify.",
+    jargon: { term: "Additionality", definition: "The golden rule of carbon credits. You must prove that the carbon you are saving is 'additional' to what would have happened anyway. If you were legally forced to restore the wetland, nobody should pay you carbon credits for it." },
+    options: [
+      { label: "Proceed — we can prove it requires carbon finance.", next: "s2_baseline", type: "primary" }
+    ]
+  },
+  s2_baseline: {
+    phase: 2,
+    phaseTitle: "Phase 2 · Additionality & Baseline",
+    title: "2.2 Determine the Baseline Scenario",
+    description: "Using CDM AR-Tool02, identify the most plausible 'Baseline Scenario'. What would happen to this exact piece of land if you did absolutely nothing? You will need to reassess this assumption every 10 years.",
+    jargon: { term: "Baseline Scenario", definition: "The 'Do Nothing' alternate reality. To measure how much good your project does, you first have to calculate how bad things would be if you never showed up. We compare your project's results against this Baseline." },
+    options: [
+      { label: "Proceed — baseline scenario established.", next: "s2_boundaries", type: "primary" }
+    ]
+  },
+  s2_boundaries: {
+    phase: 2,
+    phaseTitle: "Phase 2 · Additionality & Baseline",
+    title: "2.3 Define Geographic Boundaries & Stratification",
+    description: "Map the project area using GIS/GPS. If the area isn't perfectly uniform, stratify it based on soil type, water depth, and vegetation. Also project 100 years of Sea Level Rise and map how the wetland might migrate or be inundated.",
+    jargon: { term: "Stratification", definition: "Dividing a big, messy map into smaller, uniform chunks. Imagine a farm with wet valleys and dry hills — you can't use one average number for the whole farm. You draw a line around the wet valley (Stratum 1) and dry hills (Stratum 2) so your math is accurate." },
+    options: [
+      { label: "Proceed — area mapped, stratified, sea-level rise modelled.", next: "s2_temporal", type: "primary" }
+    ]
+  },
+  s2_temporal: {
+    phase: 2,
+    phaseTitle: "Phase 2 · Additionality & Baseline",
+    title: "2.4 Establish Temporal Boundaries (Depletion Times)",
+    description: "If your baseline scenario includes drained soils that are oxidizing (decaying), calculate how long until that soil is completely gone.\n\nFor peat soils: Calculate the Peat Depletion Time (PDT).\nFor mineral soils: Calculate the Soil Organic Carbon Depletion Time (SDT).",
+    jargon: { term: "Peat Depletion Time (PDT)", definition: "A ticking clock. If a drained swamp is losing 1 inch of soil per year to decay, and the soil is only 10 inches deep, the PDT is 10 years. You can't claim you are 'saving' soil carbon in year 11 — in the baseline, the soil would have already vanished by then." },
+    options: [
+      { label: "Proceed — depletion times calculated.", next: "s3_pools", type: "primary" }
+    ]
+  },
+  s3_pools: {
+    phase: 3,
+    phaseTitle: "Phase 3 · Pools & Sources",
+    title: "3.1 Select Carbon Pools",
+    description: "You MUST include: aboveground tree biomass (baseline), below-ground biomass (baseline), and soil.\n\nYou CAN optionally include: herbaceous plants, wood products, and dead wood. If a pool is tiny (<5% of total benefit), you can exclude it as de minimis.",
+    jargon: { term: "Carbon Pools", definition: "The physical 'bank accounts' where nature stores carbon. A tree trunk is a pool. The dirt is a pool. Dead leaves are a pool. We have to count the balance in each account." },
+    options: [
+      { label: "Proceed — carbon pools selected.", next: "s3_gases", type: "primary" }
+    ]
+  },
+  s3_gases: {
+    phase: 3,
+    phaseTitle: "Phase 3 · Pools & Sources",
+    title: "3.2 Select Greenhouse Gas (GHG) Sources",
+    description: "Baseline: CH₄ and N₂O can often conservatively be assumed to be zero.\n\nProject: You MUST account for CO₂, CH₄ (especially in low-salinity water), and N₂O. You must also track CO₂ from fossil fuels burned by excavators and trucks during restoration.",
+    jargon: { term: "Conservatively set to zero", definition: "In carbon accounting, 'conservative' means taking the worst-case scenario for yourself so you don't over-claim credits. By assuming the baseline was perfectly clean (zero emissions), it makes it harder for your project to prove a massive improvement." },
+    options: [
+      { label: "Proceed — GHG sources selected.", next: "s4_base_bio", type: "primary" }
+    ]
+  },
+  s4_base_bio: {
+    phase: 4,
+    phaseTitle: "Phase 4 · Baseline Emissions",
+    title: "4.1 Quantify Baseline Biomass Emissions",
+    description: "Calculate what would have been emitted if you did nothing. If there are trees or shrubs, use CDM AR-Tool14 to estimate carbon stock changes. If there is herbaceous vegetation, measure it directly or apply the default factor of 3 tonnes of Carbon per hectare (if 100% ground cover).",
+    jargon: { term: "Biomass", definition: "The total weight of all living things in the area — trees, roots, bushes, and grasses. Roughly half the dry weight of a plant is pure carbon." },
+    options: [
+      { label: "Proceed — baseline biomass calculated.", next: "s4_base_soil", type: "primary" }
+    ]
+  },
+  s4_base_soil: {
+    phase: 4,
+    phaseTitle: "Phase 4 · Baseline Emissions",
+    title: "4.2 Quantify Baseline Soil & The Allochthonous Deduction",
+    description: "Quantify CO₂ emissions from baseline soils using subsidence proxies or standard defaults.\n\nCRUCIAL STEP: For tidal marshes and mangroves, you MUST deduct 'allochthonous' carbon. You only get credit for carbon the project area produced itself.",
+    jargon: { term: "Allochthonous Deduction", definition: "Think of your wetland like a bank. You only get interest on money you earned yourself (autochthonous carbon — dead plants that grew in your soil). You do NOT get credit for money someone else deposited (allochthonous carbon — sediment and leaves that floated in on the ocean tide from miles away)." },
+    options: [
+      { label: "Proceed — baseline soils and deductions calculated.", next: "s5_proj_soil", type: "primary" }
+    ]
+  },
+  s5_proj_soil: {
+    phase: 5,
+    phaseTitle: "Phase 5 · Project Emissions",
+    title: "5.1 & 5.2 Quantify Project Soil Accumulation & Salinity",
+    description: "Measure the new carbon trapped in the soil. Install a 'reference plane' (e.g., a layer of white feldspar powder at Year 0) and measure the soil that builds up above it in future years.\n\nIf your water salinity averages >18 ppt, methane (CH₄) emissions are suppressed and you can apply a favourable default factor.",
+    jargon: { term: "Salinity & Methane (CH₄)", definition: "Methane is a potent greenhouse gas. The bacteria that produce it thrive in fresh water. But if the water is salty (>18 ppt), ocean sulfates outcompete those bacteria. Bringing salty ocean water back into a fresh swamp drastically cuts methane emissions!" },
+    options: [
+      { label: "Proceed — soil markers installed, salinity measured.", next: "s5_machinery", type: "primary" }
+    ]
+  },
+  s5_machinery: {
+    phase: 5,
+    phaseTitle: "Phase 5 · Project Emissions",
+    title: "5.3 Account for Heavy Machinery & Fire",
+    description: "Did your project use bulldozers, dredgers, or trucks? Use AR-Tool05 to calculate the fossil fuels burned and deduct those emissions from your total.\n\nIf you used prescribed burning to clear brush, track the CH₄ and N₂O from the smoke.",
+    jargon: { term: "Project Emissions", definition: "You have to spend carbon to save carbon. If you drive a massive diesel excavator for 3 months to break a levee, you must subtract that excavator's exhaust from your final credit total." },
+    options: [
+      { label: "Proceed — machinery and fire emissions accounted for.", next: "s6_leakage", type: "primary" }
+    ]
+  },
+  s6_leakage: {
+    phase: 6,
+    phaseTitle: "Phase 6 · Final Calculations",
+    title: "6.1 Assess Ecological Leakage",
+    description: "You must prove (using water gauges or hydrological models) that your project did not accidentally flood or dry out neighbouring land. If no adjacent water tables were altered, Ecological Leakage is zero.",
+    jargon: { term: "Ecological Leakage", definition: "The 'Ripple Effect'. You fix the water levels on your 100 acres, but in doing so accidentally drain a swamp 2 miles down the river, causing it to rot and emit CO₂. You must prove your water engineering stays within your own borders." },
+    options: [
+      { label: "Proceed — ecological leakage is zero.", next: "s6_frp", type: "primary" }
+    ]
+  },
+  s6_frp: {
+    phase: 6,
+    phaseTitle: "Phase 6 · Final Calculations",
+    title: "6.2 Calculate Fire Reduction Premium (FRP)",
+    description: "Did your project rewet a drained, dry organic peat swamp that was at high risk for human-caused fires? Peat fires release catastrophic amounts of carbon. By rewetting, you stop the fires and can calculate bonus credits (FRP) using module VMD0046.",
+    jargon: { term: "Fire Reduction Premium (FRP)", definition: "Dry peat is incredibly flammable and a peat fire can burn underground for months. By raising the water level, you made the land fire-proof, saving massive amounts of carbon. You receive a 'premium' reward for this." },
+    options: [
+      { label: "Proceed — FRP calculated (or not applicable).", next: "s6_final", type: "primary" }
+    ]
+  },
+  s6_final: {
+    phase: 6,
+    phaseTitle: "Phase 6 · Final Calculations",
+    title: "6.3 & 6.4 Final Calculations & Buffer Account",
+    description: "Apply the master equation to compute your net credits.\n\nAssess field measurement uncertainty (target ≤20% error margin at 90% confidence). Deposit a percentage of your credits into the VCS Buffer Account using the Non-Permanence Risk Tool as insurance against future hurricanes or sea-level rise.",
+    jargon: { term: "The Buffer Account", definition: "A global insurance policy. You don't get to sell 100% of your carbon credits — a percentage goes into a locked VCS vault. If a hurricane wipes out your wetland in 10 years and releases the carbon back, the VCS cancels vault credits to balance the scales." },
+    options: [
+      { label: "View the Final Master Equation →", next: "success", type: "success" }
+    ]
+  }
+};
+
+const STEP_IDS = Object.keys(STEPS);
+const TOTAL_STEPS = STEP_IDS.length;
+
+// ===== STATE =====
+let currentId = STEP_IDS[0];
+let history = [];
+
+// ===== SIDEBAR =====
+function buildSidebar() {
+  const nav = document.getElementById('phaseNav');
+  nav.innerHTML = PHASES.map(p => `
+    <div class="phase-item" id="phase-item-${p.num}">
+      <div class="phase-dot" id="phase-dot-${p.num}">${p.num}</div>
+      <div class="phase-label">
+        ${p.label}
+        <span class="phase-sublabel">${p.sub}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateSidebar() {
+  const currentPhase = STEPS[currentId]?.phase || 0;
+  PHASES.forEach(p => {
+    const el = document.getElementById(`phase-item-${p.num}`);
+    const dot = document.getElementById(`phase-dot-${p.num}`);
+    if (!el) return;
+    el.className = 'phase-item';
+    if (p.num === currentPhase) {
+      el.classList.add('active');
+      dot.textContent = p.num;
+    } else if (p.num < currentPhase) {
+      el.classList.add('done');
+      dot.textContent = '✓';
+    } else {
+      dot.textContent = p.num;
+    }
+  });
+
+  const stepIndex = STEP_IDS.indexOf(currentId);
+  const pct = stepIndex < 0 ? 100 : Math.round((stepIndex / TOTAL_STEPS) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent =
+    stepIndex < 0 ? `${TOTAL_STEPS} / ${TOTAL_STEPS} steps` : `${stepIndex} / ${TOTAL_STEPS} steps`;
+}
+
+// ===== RENDER =====
+function render() {
+  updateSidebar();
+
+  if (currentId === 'success') { renderSuccess(); return; }
+
+  const step = STEPS[currentId];
+  const stepIndex = STEP_IDS.indexOf(currentId) + 1;
+
+  const jargonHtml = step.jargon ? `
+    <div class="jargon-box">
+      <span class="jargon-icon">📖</span>
+      <div>
+        <div class="jargon-term">Jargon Buster <span class="jargon-keyword">${step.jargon.term}</span></div>
+        <p class="jargon-definition">${step.jargon.definition}</p>
+      </div>
+    </div>` : '';
+
+  const optionsHtml = step.options.map((opt, i) => {
+    const icon = opt.type === 'danger' ? '✕' : opt.type === 'success' ? '✓' : '→';
+    return `<button class="option-btn ${opt.type}" onclick="handleOption(${i})">
+      <span class="btn-text">${opt.label}</span>
+      <span class="btn-icon">${icon}</span>
+    </button>`;
+  }).join('');
+
+  const backBtn = history.length > 0
+    ? `<button class="back-btn" onclick="goBack()">← Back</button>`
+    : '';
+
+  document.getElementById('main').innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <span class="phase-tag">${step.phaseTitle}</span>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="step-counter">Step ${stepIndex} of ${TOTAL_STEPS}</span>
+          ${backBtn}
+        </div>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">${step.title}</h2>
+        <p class="card-description">${step.description}</p>
+        ${jargonHtml}
+        <div class="options">${optionsHtml}</div>
+      </div>
+    </div>`;
+}
+
+function renderRejection(message) {
+  updateSidebar();
+  document.getElementById('main').innerHTML = `
+    <div class="rejection-card">
+      <div class="rejection-header">
+        <span class="rejection-icon">⛔</span>
+      </div>
+      <div class="rejection-body">
+        <h2>Project Ineligible</h2>
+        <div class="rejection-message">⚠️ &nbsp;${message}</div>
+        <p class="rejection-sub">Based on VCS Methodology VM0033, your project cannot proceed under these conditions.</p>
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="goBack()">← Go Back One Step</button>
+          <button class="btn-primary-lg" onclick="restart()">↺ Start Over</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderSuccess() {
+  document.getElementById('main').innerHTML = `
+    <div class="success-card">
+      <div class="success-header">
+        <span class="success-icon">🌊</span>
+        <h1>Methodology Complete</h1>
+        <p>You have successfully navigated the VM0033 Framework.</p>
+      </div>
+      <div class="success-body">
+        <h3>The Master Equation</h3>
+        <p style="color:#3a5a70;font-size:0.92rem;margin-bottom:4px;">Once you have gathered all data points from Phases 1–6, plug them into this formula to calculate your final tradable carbon credits:</p>
+        <div class="equation-box">
+          <div class="equation">NER<sub>RWE</sub> = GHG<sub>BSL</sub> − GHG<sub>WPS</sub> + FRP − GHG<sub>LK</sub></div>
+        </div>
+        <div class="equation-grid">
+          <div class="eq-item"><strong>NER<sub>RWE</sub></strong>Net Emission Reductions — your final tradable credits.</div>
+          <div class="eq-item"><strong>GHG<sub>BSL</sub></strong>Baseline Emissions — what would have rotted or emitted if you did nothing.</div>
+          <div class="eq-item"><strong>GHG<sub>WPS</sub></strong>Project Emissions — fossil fuels burned, methane escaping during restoration.</div>
+          <div class="eq-item"><strong>FRP</strong>Fire Reduction Premium — bonus credits for stopping catastrophic peat fires.</div>
+          <div class="eq-item full"><strong>GHG<sub>LK</sub></strong>Leakage — emissions you accidentally pushed to adjacent lands.</div>
+        </div>
+        <button class="btn-success-lg" onclick="restart()">↺ Start a New Project Assessment</button>
+      </div>
+    </div>`;
+}
+
+// ===== ACTIONS =====
+function handleOption(index) {
+  const step = STEPS[currentId];
+  const opt = step.options[index];
+  if (opt.reject) {
+    renderRejection(opt.reject);
+    return;
+  }
+  if (opt.next) {
+    history.push(currentId);
+    currentId = opt.next;
+    render();
+  }
+}
+
+function goBack() {
+  if (history.length > 0) {
+    currentId = history.pop();
+    render();
+  }
+}
+
+function restart() {
+  currentId = STEP_IDS[0];
+  history = [];
+  render();
+}
+
+// ===== INIT =====
+buildSidebar();
+render();
+</script>
+</body>
+</html>
