@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VM0047 ARR Methodology Navigator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #1a3a2a;
+    --moss: #2d5a3d;
+    --leaf: #4a8c5c;
+    --sage: #7ab68a;
+    --mist: #b8d4bf;
+    --cream: #f5f0e8;
+    --paper: #faf7f2;
+    --bark: #8b6914;
+    --amber: #c4922a;
+    --gold: #e8b84b;
+    --warning: #c4592a;
+    --ink: #1c1c1c;
+    --mid: #5a6b61;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Instrument Sans', sans-serif;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Organic background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 10% 20%, rgba(74,140,92,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 90% 80%, rgba(26,58,42,0.06) 0%, transparent 60%),
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%234a8c5c' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--forest);
+    color: var(--cream);
+    padding: 32px 40px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0; right: 0;
+    height: 40px;
+    background: var(--paper);
+    clip-path: ellipse(55% 100% at 50% 100%);
+  }
+
+  .header-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .methodology-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  .methodology-badge::before {
+    content: '●';
+    color: var(--sage);
+    font-size: 8px;
+  }
+
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(26px, 4vw, 40px);
+    line-height: 1.15;
+    margin-bottom: 10px;
+    color: #fff;
+  }
+
+  header h1 em {
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  header p {
+    font-size: 14px;
+    color: var(--mist);
+    max-width: 520px;
+    line-height: 1.6;
+  }
+
+  /* PROGRESS */
+  .progress-container {
+    max-width: 900px;
+    margin: 32px auto 0;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .progress-label {
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    color: var(--mid);
+    letter-spacing: 0.06em;
+  }
+
+  .progress-count {
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    color: var(--leaf);
+    font-weight: 500;
+  }
+
+  .progress-track {
+    height: 6px;
+    background: var(--mist);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--leaf), var(--gold));
+    border-radius: 3px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+
+  /* PHASE TABS */
+  .phase-nav {
+    max-width: 900px;
+    margin: 24px auto 0;
+    padding: 0 24px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+
+  .phase-tab {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    border: 1.5px solid var(--mist);
+    background: transparent;
+    color: var(--mid);
+    cursor: default;
+    transition: all 0.3s;
+    letter-spacing: 0.04em;
+  }
+
+  .phase-tab.active {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: var(--gold);
+  }
+
+  .phase-tab.completed {
+    background: var(--leaf);
+    border-color: var(--leaf);
+    color: #fff;
+  }
+
+  .phase-tab.completed::before {
+    content: '✓ ';
+  }
+
+  /* MAIN CONTENT */
+  .main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* CARD */
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1.5px solid rgba(74,140,92,0.15);
+    box-shadow: 0 4px 24px rgba(26,58,42,0.08), 0 1px 4px rgba(0,0,0,0.04);
+    overflow: hidden;
+    animation: cardIn 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-header {
+    padding: 28px 32px 20px;
+    border-bottom: 1.5px solid rgba(74,140,92,0.1);
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .step-icon {
+    width: 44px;
+    height: 44px;
+    background: var(--forest);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .step-meta {
+    flex: 1;
+  }
+
+  .step-category {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--leaf);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .step-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--forest);
+    line-height: 1.25;
+    margin-bottom: 6px;
+  }
+
+  .step-ref {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--mid);
+    background: var(--cream);
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 10px;
+  }
+
+  .card-body {
+    padding: 28px 32px;
+  }
+
+  /* QUESTION */
+  .question-text {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--forest);
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+
+  .question-explanation {
+    font-size: 14px;
+    color: var(--mid);
+    line-height: 1.7;
+    margin-bottom: 24px;
+    padding: 14px 18px;
+    background: rgba(184,212,191,0.2);
+    border-left: 3px solid var(--sage);
+    border-radius: 0 8px 8px 0;
+  }
+
+  .question-explanation strong {
+    color: var(--forest);
+    font-weight: 600;
+  }
+
+  /* JARGON TOOLTIP */
+  .jargon {
+    border-bottom: 1.5px dashed var(--leaf);
+    cursor: help;
+    position: relative;
+  }
+
+  /* CHOICES */
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .choice-btn {
+    background: var(--paper);
+    border: 1.5px solid rgba(74,140,92,0.2);
+    border-radius: 10px;
+    padding: 14px 20px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    font-family: 'Instrument Sans', sans-serif;
+  }
+
+  .choice-btn:hover {
+    background: rgba(74,140,92,0.06);
+    border-color: var(--leaf);
+    transform: translateX(4px);
+  }
+
+  .choice-btn.selected {
+    background: rgba(74,140,92,0.1);
+    border-color: var(--leaf);
+  }
+
+  .choice-btn.danger:hover, .choice-btn.danger.selected {
+    background: rgba(196,89,42,0.07);
+    border-color: var(--warning);
+  }
+
+  .choice-letter {
+    width: 26px;
+    height: 26px;
+    background: var(--forest);
+    color: var(--gold);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .choice-btn.danger .choice-letter {
+    background: var(--warning);
+    color: #fff;
+  }
+
+  .choice-content .choice-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+
+  .choice-content .choice-desc {
+    font-size: 13px;
+    color: var(--mid);
+    line-height: 1.5;
+  }
+
+  /* REQUIREMENT BOX */
+  .requirement-box {
+    background: linear-gradient(135deg, rgba(26,58,42,0.04), rgba(74,140,92,0.06));
+    border: 1.5px solid rgba(74,140,92,0.2);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+
+  .requirement-box h4 {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--leaf);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .requirement-box h4::before {
+    content: '';
+    display: inline-block;
+    width: 20px;
+    height: 2px;
+    background: var(--leaf);
+  }
+
+  .req-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .req-list li {
+    display: flex;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+
+  .req-list li::before {
+    content: '→';
+    color: var(--sage);
+    font-family: 'DM Mono', monospace;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* WARNING BOX */
+  .warning-box {
+    background: rgba(196,89,42,0.06);
+    border: 1.5px solid rgba(196,89,42,0.25);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .warning-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .warning-text {
+    font-size: 13px;
+    color: #7a3218;
+    line-height: 1.6;
+  }
+
+  .warning-text strong { font-weight: 600; color: var(--warning); }
+
+  /* INFO BOX */
+  .info-box {
+    background: rgba(232,184,75,0.08);
+    border: 1.5px solid rgba(232,184,75,0.3);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 12px;
+  }
+
+  .info-text {
+    font-size: 13px;
+    color: #5a4a1a;
+    line-height: 1.6;
+  }
+
+  /* CHECKLIST */
+  .checklist {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--paper);
+    border-radius: 8px;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  .checklist li:hover { border-color: var(--mist); }
+
+  .checklist li.checked {
+    background: rgba(74,140,92,0.06);
+    border-color: rgba(74,140,92,0.2);
+  }
+
+  .check-box {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--mist);
+    border-radius: 5px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    transition: all 0.2s;
+    margin-top: 1px;
+  }
+
+  .checklist li.checked .check-box {
+    background: var(--leaf);
+    border-color: var(--leaf);
+    color: white;
+  }
+
+  /* CONTINUE BUTTON */
+  .btn-continue {
+    background: var(--forest);
+    color: var(--gold);
+    border: none;
+    padding: 14px 32px;
+    border-radius: 10px;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-continue:hover {
+    background: var(--moss);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(26,58,42,0.2);
+  }
+
+  .btn-continue:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--mid);
+    border: 1.5px solid var(--mist);
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-right: 12px;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--mid);
+    color: var(--ink);
+  }
+
+  .btn-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* BREADCRUMB */
+  .breadcrumb {
+    max-width: 900px;
+    margin: 0 auto 16px;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+
+  .bc-item {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--mid);
+  }
+
+  .bc-item.current { color: var(--forest); font-weight: 500; }
+  .bc-sep { color: var(--mist); font-size: 10px; }
+
+  /* STOP SCREEN */
+  .stop-screen {
+    background: rgba(196,89,42,0.05);
+    border: 2px solid rgba(196,89,42,0.2);
+    border-radius: 16px;
+    padding: 40px 32px;
+    text-align: center;
+  }
+
+  .stop-screen .stop-icon { font-size: 48px; margin-bottom: 16px; }
+
+  .stop-screen h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: var(--warning);
+    margin-bottom: 12px;
+  }
+
+  .stop-screen p {
+    font-size: 15px;
+    color: var(--mid);
+    max-width: 460px;
+    margin: 0 auto 24px;
+    line-height: 1.7;
+  }
+
+  /* SUCCESS SCREEN */
+  .success-screen {
+    padding: 40px 32px;
+    text-align: center;
+  }
+
+  .success-icon { font-size: 56px; margin-bottom: 20px; animation: pulse 2s infinite; }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+
+  .success-screen h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 30px;
+    color: var(--forest);
+    margin-bottom: 12px;
+  }
+
+  .success-screen p {
+    font-size: 15px;
+    color: var(--mid);
+    max-width: 500px;
+    margin: 0 auto 28px;
+    line-height: 1.7;
+  }
+
+  /* SUMMARY */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 24px;
+    text-align: left;
+  }
+
+  @media (max-width: 600px) {
+    .summary-grid { grid-template-columns: 1fr; }
+    .card-header, .card-body { padding: 20px; }
+  }
+
+  .summary-card {
+    background: var(--paper);
+    border: 1.5px solid rgba(74,140,92,0.15);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .summary-card .sc-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--mid);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+
+  .summary-card .sc-value {
+    font-size: 14px;
+    color: var(--forest);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  /* HISTORY SIDEBAR */
+  .path-history {
+    margin-top: 24px;
+    border-top: 1.5px solid rgba(74,140,92,0.1);
+    padding-top: 20px;
+  }
+
+  .path-history h4 {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--mid);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .history-item {
+    display: flex;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--mid);
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(74,140,92,0.07);
+    line-height: 1.4;
+  }
+
+  .history-item .hi-step {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--sage);
+    flex-shrink: 0;
+    min-width: 28px;
+  }
+
+  /* Tags for section refs */
+  .tag {
+    display: inline-block;
+    background: rgba(74,140,92,0.1);
+    color: var(--leaf);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .multi-select-note {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--mid);
+    margin-bottom: 12px;
+    letter-spacing: 0.04em;
+  }
+
+  .formula-box {
+    background: var(--forest);
+    color: var(--gold);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    padding: 16px 20px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    line-height: 1.8;
+  }
+
+  .formula-box .f-label {
+    font-size: 10px;
+    color: var(--sage);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .formula-var { color: var(--mist); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="methodology-badge">VM0047 v1.0 — Verra VCS Standard</div>
+    <h1>ARR Methodology<br><em>Decision Navigator</em></h1>
+    <p>An interactive compliance guide for Afforestation, Reforestation & Revegetation carbon projects. Walk through every eligibility, additionality, and quantification requirement.</p>
+  </div>
+</header>
+
+<div class="progress-container">
+  <div class="progress-header">
+    <span class="progress-label">OVERALL PROGRESS</span>
+    <span class="progress-count" id="prog-count">Step 0 of 0</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="prog-fill"></div>
+  </div>
+</div>
+
+<div class="phase-nav" id="phase-nav"></div>
+
+<div class="breadcrumb" id="breadcrumb"></div>
+
+<div class="main">
+  <div id="step-container"></div>
+</div>
+
+<script>
+// ======================================================
+// VM0047 DECISION TREE DATA
+// ======================================================
+const phases = [
+  { id: 'eligibility', label: 'Eligibility' },
+  { id: 'baseline', label: 'Baseline' },
+  { id: 'additionality', label: 'Additionality' },
+  { id: 'quantification', label: 'Quantification' },
+  { id: 'leakage', label: 'Leakage' },
+  { id: 'monitoring', label: 'Monitoring' },
+  { id: 'documentation', label: 'Documentation' },
+];
+
+const steps = [
+
+  // ============================
+  // PHASE 1: ELIGIBILITY
+  // ============================
+  {
+    id: 'start',
+    phase: 'eligibility',
+    icon: '🌍',
+    category: 'Eligibility Criteria',
+    title: 'Project Area Land Use History',
+    ref: 'Section 3.1 — Eligibility Conditions',
+    type: 'choice',
+    question: 'What was the land use of your project area on the VCS program start date (January 19, 2011) and at the project start date?',
+    explanation: `<strong>Why this matters:</strong> VM0047 only applies to land that was NOT forested at a specific reference time. "Non-forested land" means the land must not meet the definition of a forest — typically <10% canopy cover, trees <2m tall, or area <0.5 ha. You must prove historical land use with documented evidence (satellite imagery, government records, aerial photos).
+    <br><br><strong>VCS Program Start Date</strong> = January 19, 2011. This is the date Verra established as the baseline for land use eligibility across VCS projects.`,
+    choices: [
+      { id: 'A', label: 'Non-forested at both dates', desc: 'Land had <10% canopy cover OR trees were <2m tall OR area <0.5 ha at both Jan 19, 2011 AND project start date', next: 'land_type' },
+      { id: 'B', label: 'Non-forested in 2011, then converted to forest before project start', desc: 'Land was open in 2011 but someone planted trees before your project began', next: 'stop_deforestation' },
+      { id: 'C', label: 'Was already forest at either date', desc: 'Land had significant tree cover meeting forest definition at any of the two dates', next: 'stop_forest' },
+      { id: 'D', label: 'Unsure / need to verify', desc: 'I need guidance on how to determine historical land use', next: 'land_verification' },
+    ]
+  },
+
+  {
+    id: 'land_verification',
+    phase: 'eligibility',
+    icon: '🔍',
+    category: 'Eligibility Criteria',
+    title: 'Verifying Historical Land Use',
+    ref: 'Section 3.1.2 — Evidence Requirements',
+    type: 'info_continue',
+    question: 'How to document and verify your land use history',
+    explanation: `You must establish that your land was <strong>non-forested</strong> at the relevant dates. Here is what qualifies as acceptable evidence:`,
+    requirements: [
+      'High-resolution satellite imagery (e.g., Google Earth Historical, Landsat, Sentinel-2) dated to before project start — ideally going back to at least 2000',
+      'National forest inventory data or government land classification maps showing non-forest status',
+      'Aerial photographs or orthophotos from national/regional agencies',
+      'Land registry records or agricultural cadastre documents',
+      'Peer-reviewed historical literature on land use change in the region',
+      'Field surveys with GPS coordinates documenting current vegetation state',
+    ],
+    info: '📐 Forest Definition under VCS: Minimum area of 0.05–1 ha, minimum canopy cover of 10–30%, and minimum height of 2–5m (country-specific thresholds). Check your host country\'s UNFCCC submission for exact thresholds.',
+    next: 'land_type',
+    nextLabel: 'I have verified non-forest status →'
+  },
+
+  {
+    id: 'stop_deforestation',
+    phase: 'eligibility',
+    icon: '🚫',
+    category: 'STOP — Ineligible',
+    title: 'Project Not Eligible: Deforestation Reversal',
+    ref: 'Section 3.1 — Eligibility Conditions',
+    type: 'stop',
+    message: 'Your project area does not qualify under VM0047.',
+    detail: 'If the land was converted FROM non-forest TO forest between January 19, 2011 and your project start date, this could indicate that a prior afforestation/reforestation activity already occurred — or worse, that forest was cleared and you are now trying to re-plant it. VM0047 requires the land to be NON-forested at the project start date. Consider whether a different VCS methodology applies (e.g., VM0010 for degraded lands, or REDD+ methodologies if deforestation risk is involved).',
+  },
+
+  {
+    id: 'stop_forest',
+    phase: 'eligibility',
+    icon: '🚫',
+    category: 'STOP — Ineligible',
+    title: 'Project Not Eligible: Already Forested Land',
+    ref: 'Section 3.1 — Eligibility Conditions',
+    type: 'stop',
+    message: 'Land that already meets the forest definition cannot be credited under VM0047.',
+    detail: 'VM0047 is designed to create NEW carbon sinks by establishing forests on non-forested land. If your land was already a forest, there are no additional carbon removals to claim. You may wish to explore VM0009 (Avoided Deforestation) or Improved Forest Management methodologies instead.',
+  },
+
+  {
+    id: 'land_type',
+    phase: 'eligibility',
+    icon: '🌱',
+    category: 'Eligibility Criteria',
+    title: 'Project Activity Type',
+    ref: 'Section 1.2 — Applicable Project Types',
+    type: 'choice',
+    question: 'Which best describes the primary activity you are undertaking on this land?',
+    explanation: `<strong>VM0047 covers three distinct activity types</strong>, each with different accounting rules. Choose carefully — your selection affects which carbon pools you can claim, how the baseline is defined, and what monitoring protocols apply.
+    <br><br><strong>Afforestation</strong> = planting trees on land that has NEVER been forest, or hasn't been forest for at least 50 years.
+    <br><strong>Reforestation</strong> = re-planting trees on land that WAS forest relatively recently but lost its forest cover.
+    <br><strong>Revegetation</strong> = restoring vegetative cover (including non-tree plants, shrubs, grasses) to reduce GHG emissions or increase removals, where the land doesn't become a forest.`,
+    choices: [
+      { id: 'A', label: 'Afforestation (A)', desc: 'Establishing forest on land that has not been forest for at least 50 years (historically never forested or long-term non-forest)', next: 'jurisdiction_check', tag: 'Most Common' },
+      { id: 'B', label: 'Reforestation (R)', desc: 'Replanting or allowing natural regeneration of forest on recently deforested land (within last 50 years)', next: 'jurisdiction_check' },
+      { id: 'C', label: 'Revegetation (V)', desc: 'Restoring non-forest vegetation (shrubs, grassland, wetland plants) to sequester carbon, without the land becoming a forest', next: 'jurisdiction_check' },
+    ]
+  },
+
+  {
+    id: 'jurisdiction_check',
+    phase: 'eligibility',
+    icon: '📋',
+    category: 'Eligibility Criteria',
+    title: 'Jurisdictional & Legal Requirements',
+    ref: 'Section 3.2 — Jurisdictional Safeguards',
+    type: 'checklist',
+    question: 'Confirm all jurisdictional eligibility criteria are met',
+    explanation: `These are mandatory legal and regulatory checks. <strong>All must be confirmed</strong> before your project can proceed. Failure on any one of these is grounds for rejection during validation.`,
+    items: [
+      { id: 'j1', text: 'The project is not located in a protected area where afforestation/reforestation is prohibited by law or policy' },
+      { id: 'j2', text: 'The project proponent (you or the company) holds clear legal title, land use rights, or documented permission from the landowner to carry out the project activities' },
+      { id: 'j3', text: 'The project does not violate any national or local laws regarding land use, environmental protection, indigenous rights, or biodiversity' },
+      { id: 'j4', text: 'Free, Prior and Informed Consent (FPIC) has been obtained from any indigenous peoples or local communities with customary rights over the project area' },
+      { id: 'j5', text: 'The project area is not subject to an existing carbon credit project or double-counting claim under another standard or government program' },
+      { id: 'j6', text: 'The host country\'s forest definition (as submitted to the UNFCCC) has been identified and will be used in this project' },
+    ],
+    next: 'geographic_scope',
+    nextLabel: 'All confirmed — Proceed to Geographic Scope →'
+  },
+
+  {
+    id: 'geographic_scope',
+    phase: 'eligibility',
+    icon: '📐',
+    category: 'Eligibility Criteria',
+    title: 'Project Boundary & Geographic Scope',
+    ref: 'Section 4.1 — Project Boundary Definition',
+    type: 'info_continue',
+    question: 'Defining and documenting your project boundary',
+    explanation: `<strong>The project boundary</strong> defines the geographic area within which all GHG emissions and removals will be measured and credited. Under VM0047 you must:`,
+    requirements: [
+      'Delineate the outer boundary of all areas where project activities occur (can be non-contiguous if clearly mapped)',
+      'Use GPS coordinates or georeferenced maps with a minimum spatial resolution of 30m (e.g., Landsat-scale or better)',
+      'Identify all carbon pools included within the boundary (see next steps)',
+      'Exclude any areas that were already forested — boundaries must cover only eligible non-forest land',
+      'Document area in hectares to at least two decimal places',
+      'Include a shapefile (.shp) or KML file in the Project Description for validator review',
+    ],
+    warning: '⚠️ Patchwork Boundaries: If your project has multiple non-contiguous plots, EACH plot must individually meet eligibility requirements. You cannot average eligibility across plots.',
+    next: 'carbon_pools',
+    nextLabel: 'Boundary defined — Move to Carbon Pools →'
+  },
+
+  // ============================
+  // PHASE 2: BASELINE
+  // ============================
+  {
+    id: 'carbon_pools',
+    phase: 'baseline',
+    icon: '🌲',
+    category: 'Baseline Scenario',
+    title: 'Carbon Pool Selection',
+    ref: 'Section 5.1 — Carbon Pools',
+    type: 'checklist',
+    question: 'Which carbon pools will you include in your project accounting?',
+    explanation: `<strong>Carbon pools</strong> are reservoirs where carbon is stored in your ecosystem. VM0047 allows you to include or exclude certain pools, but you must justify exclusions. Excluding a pool is only acceptable if it is a <strong>conservative choice</strong> (i.e., if you excluded it and the pool is actually a carbon SOURCE, you would be underestimating project benefits — this is fine for conservatism, but if a pool is a SINK you should include it).`,
+    items: [
+      { id: 'cp1', text: 'Above-ground biomass (AGB) — all living woody material above the soil surface: trunks, branches, bark, seeds, foliage [REQUIRED — always include]' },
+      { id: 'cp2', text: 'Below-ground biomass (BGB) — root systems; typically estimated using a root-to-shoot ratio from IPCC Guidelines [REQUIRED unless negligible]' },
+      { id: 'cp3', text: 'Dead organic matter (DOM) — deadwood and litter on the forest floor [Include if significant; may exclude if conservative]' },
+      { id: 'cp4', text: 'Soil organic carbon (SOC) — carbon stored in soil; important for revegetation projects and degraded soils [Include for revegetation; optional for A/R]' },
+      { id: 'cp5', text: 'Harvested wood products (HWP) — if trees will be harvested for timber/biomass energy during the project lifetime [Include ONLY if harvest is planned]' },
+    ],
+    next: 'ghg_sources',
+    nextLabel: 'Pools selected — Define GHG Sources →'
+  },
+
+  {
+    id: 'ghg_sources',
+    phase: 'baseline',
+    icon: '💨',
+    category: 'Baseline Scenario',
+    title: 'GHG Sources & Sinks',
+    ref: 'Section 5.2 — Sources, Sinks & Reservoirs',
+    type: 'info_continue',
+    question: 'Identify all GHG emission sources and sinks within the project boundary',
+    explanation: `<strong>You must account for ALL significant GHGs</strong> in your baseline and project scenarios. VM0047 focuses primarily on CO₂ but you must also assess methane (CH₄) and nitrous oxide (N₂O) from specific activities.`,
+    requirements: [
+      'CO₂ removals from biomass growth in all selected carbon pools — this is your main credit source',
+      'CO₂ emissions from land preparation (burning, tillage, machinery) — must be deducted as project emissions',
+      'CH₄ emissions if land is waterlogged/flooded (e.g., mangrove or wetland projects) — use IPCC Tier 1 or 2 factors',
+      'N₂O emissions if you apply nitrogen fertilizers — calculate using IPCC fertilizer emission factors',
+      'CO₂ from biomass burning if firebreaks or land clearing involves fire — must be estimated and subtracted',
+      'Leakage emissions from activity displacement (covered later in Leakage phase)',
+    ],
+    info: '💡 De minimis rule: If a GHG source contributes less than 5% of total project net removals, it can be excluded as "de minimis" — but you must document and justify this exclusion explicitly in your Project Description.',
+    next: 'baseline_scenario',
+    nextLabel: 'GHG sources identified →'
+  },
+
+  {
+    id: 'baseline_scenario',
+    phase: 'baseline',
+    icon: '📊',
+    category: 'Baseline Scenario',
+    title: 'Baseline Scenario Determination',
+    ref: 'Section 6 — Baseline Scenario',
+    type: 'choice',
+    question: 'What would most plausibly happen to the land WITHOUT your project (the "baseline scenario")?',
+    explanation: `<strong>The baseline scenario</strong> is the counterfactual — what carbon stock trajectory would occur if you did nothing. This is critical because you can only claim the DIFFERENCE between the with-project scenario and the baseline. Getting this wrong inflates or deflates your credits.
+    <br><br>VM0047 requires you to identify the <strong>most plausible baseline land use</strong> by analyzing economic conditions, historical trends, current policies, and local market forces.`,
+    choices: [
+      { id: 'A', label: 'Continued current use (static baseline)', desc: 'Land would remain in its current state: cropland stays cropland, degraded grassland stays degraded, etc. No spontaneous forest regrowth.', next: 'baseline_carbon_stock' },
+      { id: 'B', label: 'Gradual degradation', desc: 'Without intervention, land quality would decline (e.g., overgrazing intensifies, soil erosion accelerates, existing sparse vegetation disappears)', next: 'baseline_carbon_stock' },
+      { id: 'C', label: 'Alternative land use change', desc: 'Land would be converted to a different use: agriculture expansion, urbanization, plantation establishment by someone else', next: 'baseline_carbon_stock' },
+      { id: 'D', label: 'Natural regeneration likely', desc: 'Vegetation would return naturally without intervention (important: if natural regeneration would create a forest anyway, your additionality is weak)', next: 'baseline_regen_risk' },
+    ]
+  },
+
+  {
+    id: 'baseline_regen_risk',
+    phase: 'baseline',
+    icon: '⚠️',
+    category: 'Baseline Scenario',
+    title: 'Natural Regeneration Baseline Risk',
+    ref: 'Section 6.3 — Spontaneous Regeneration',
+    type: 'choice',
+    question: 'If natural regeneration is possible, what is the likely scale and speed without your project?',
+    explanation: `<strong>This is a critical additionality risk.</strong> If your land would naturally regenerate into a forest within the project crediting period even without your intervention, your carbon credits may be challenged. VM0047 requires you to either:
+    <br><br>(a) Use the natural regeneration trajectory as your baseline (so you only claim the ADDITIONAL carbon beyond what nature would do), OR
+    <br><br>(b) Demonstrate that natural regeneration would not occur (due to ongoing disturbances, grazing pressure, invasive species, etc.)`,
+    choices: [
+      { id: 'A', label: 'Minimal natural regeneration expected', desc: 'Ongoing land pressures (grazing, annual burning, agricultural use, invasive species) would prevent meaningful natural forest recovery', next: 'baseline_carbon_stock' },
+      { id: 'B', label: 'Partial regeneration possible', desc: 'Some vegetation recovery might occur naturally, but intervention significantly accelerates and scales this up', next: 'baseline_carbon_stock_regen' },
+      { id: 'C', label: 'Significant natural regeneration likely', desc: 'Without project, the land would likely recover to near-forest conditions through natural succession', next: 'baseline_carbon_stock_regen' },
+    ]
+  },
+
+  {
+    id: 'baseline_carbon_stock_regen',
+    phase: 'baseline',
+    icon: '📈',
+    category: 'Baseline Scenario',
+    title: 'Accounting for Natural Regeneration in Baseline',
+    ref: 'Section 6.3 — Baseline Carbon Dynamics',
+    type: 'info_continue',
+    question: 'How to correctly account for natural regeneration in your baseline',
+    explanation: `When natural regeneration is present, your baseline carbon stock is NOT zero — it follows a natural regeneration trajectory. You must:`,
+    requirements: [
+      'Establish a "without-project" regeneration curve by measuring carbon accumulation in nearby areas of similar land type that are regenerating naturally (reference plots)',
+      'Use allometric equations appropriate to your species and region to estimate biomass in reference plots over time',
+      'Set this natural regeneration trajectory as your baseline carbon stock increase',
+      'Only claim credits for the EXCESS carbon accumulated with your project versus this natural trajectory',
+      'Monitor natural regeneration reference plots throughout the project to update the baseline if needed',
+    ],
+    warning: '⚠️ Conservative approach required: If you cannot accurately quantify the natural regeneration baseline, you must apply a conservative discount to your project carbon stock estimates.',
+    next: 'baseline_carbon_stock',
+    nextLabel: 'Understood — Calculate Baseline Carbon Stock →'
+  },
+
+  {
+    id: 'baseline_carbon_stock',
+    phase: 'baseline',
+    icon: '🧮',
+    category: 'Baseline Scenario',
+    title: 'Baseline Carbon Stock Quantification',
+    ref: 'Section 7.1 — Baseline Carbon Stocks',
+    type: 'info_continue',
+    question: 'How to measure and establish your baseline carbon stocks',
+    explanation: `<strong>Baseline carbon stocks (BSL)</strong> = the amount of carbon stored in all selected pools at the START of the project, and how those stocks would change over time WITHOUT your project.`,
+    requirements: [
+      'ABOVE-GROUND BIOMASS: Conduct field measurements of existing woody vegetation using plot-based inventories. Use species-specific or pantropical allometric equations (e.g., Chave et al. 2014) to convert diameter and height to biomass',
+      'BELOW-GROUND BIOMASS: Apply root-to-shoot (R/S) ratios from IPCC 2006 Guidelines Table 4.4, based on your biome type',
+      'SOIL ORGANIC CARBON: If including SOC, collect soil samples (0–30 cm minimum) from multiple plots and measure by loss-on-ignition or dry combustion (Walkley-Black method)',
+      'DEAD ORGANIC MATTER: Sample deadwood using line-intercept transects; sample litter using 0.5m² quadrats',
+      'Convert all biomass measurements to tonnes of carbon using the IPCC conversion factor: Carbon = Biomass × 0.47',
+      'Express results in tonnes of CO₂ equivalent: tCO₂e = tonnes of Carbon × 44/12 = tonnes C × 3.667',
+    ],
+    formula: 'BSL_t = BSLABG_t + BSLBGB_t + BSLDOM_t + BSLSOC_t\nWhere each component is the baseline stock at time t (tCO₂e/ha)',
+    next: 'additionality_start',
+    nextLabel: 'Baseline quantified — Proceed to Additionality →'
+  },
+
+  // ============================
+  // PHASE 3: ADDITIONALITY
+  // ============================
+  {
+    id: 'additionality_start',
+    phase: 'additionality',
+    icon: '✅',
+    category: 'Additionality Assessment',
+    title: 'Additionality — Why Your Project Needs to Pass This Test',
+    ref: 'Section 8 — Additionality',
+    type: 'info_continue',
+    question: 'Understanding the additionality requirement',
+    explanation: `<strong>Additionality</strong> is one of the most scrutinized aspects of carbon projects. It means your project's emissions reductions or removals would NOT have occurred without the carbon finance (your carbon credit revenue).
+    <br><br>In plain English: <em>If you would have planted trees anyway for economic profit, the government mandated it, or it was going to happen naturally — then carbon credits add nothing new to the atmosphere and the credits are worthless.</em>
+    <br><br>VM0047 uses a <strong>three-part additionality test</strong>. You must pass ALL three:`,
+    requirements: [
+      '1. Regulatory Surplus Test — The activity is NOT required by any law, regulation, or government policy',
+      '2. Common Practice Test — The activity is NOT common practice in the region (i.e., other landowners are NOT already doing this)',
+      '3. Investment Barrier Test OR Other Barriers Test — There is a financial, technological, institutional, or other barrier that prevents this project from happening without carbon finance',
+    ],
+    next: 'regulatory_surplus',
+    nextLabel: 'Begin Additionality Tests →'
+  },
+
+  {
+    id: 'regulatory_surplus',
+    phase: 'additionality',
+    icon: '⚖️',
+    category: 'Additionality — Test 1',
+    title: 'Regulatory Surplus Test',
+    ref: 'Section 8.1 — Regulatory Surplus',
+    type: 'choice',
+    question: 'Is your reforestation/afforestation activity required by any existing law, regulation, or binding agreement?',
+    explanation: `<strong>This test screens out "paper projects"</strong> — activities that landowners are already legally obligated to do. If the government requires you to replant trees (e.g., after logging, as part of a land concession condition, or as environmental mitigation), then the carbon credits don't represent additional action.
+    <br><br><strong>Examples of requirements that would FAIL this test:</strong>
+    <br>• National reforestation quota laws requiring X% forest cover on agricultural land
+    <br>• Mining or forestry concession conditions requiring replanting after extraction
+    <br>• Court-ordered environmental restoration after damage
+    <br>• Mandatory biodiversity offset requirements under EIA approval`,
+    choices: [
+      { id: 'A', label: 'No legal requirement exists', desc: 'Reforestation is entirely voluntary — no law, regulation, policy, or contractual obligation requires it on this land', next: 'common_practice' },
+      { id: 'B', label: 'Legal requirement exists but is unenforced', desc: 'A law technically requires it but enforcement is absent or negligible, and non-compliance is the norm', next: 'regulatory_unenforced' },
+      { id: 'C', label: 'Activity IS legally required', desc: 'A law, regulation, or binding agreement mandates this activity on this land', next: 'stop_regulatory' },
+    ]
+  },
+
+  {
+    id: 'regulatory_unenforced',
+    phase: 'additionality',
+    icon: '⚖️',
+    category: 'Additionality — Test 1',
+    title: 'Unenforced Regulation Analysis',
+    ref: 'Section 8.1.2 — Non-Enforcement Evidence',
+    type: 'info_continue',
+    question: 'Documenting unenforced regulatory requirements',
+    explanation: `If a legal requirement exists but is systematically unenforced, VM0047 allows this to be treated similarly to "no requirement" — but you must provide rigorous evidence:`,
+    requirements: [
+      'Official government statistics or reports showing widespread non-compliance rates in the region (>50% typically required)',
+      'Documentation from government agencies confirming lack of enforcement capacity or political will',
+      'Academic or NGO studies demonstrating the regulation is effectively a "paper requirement"',
+      'Historical evidence that no penalties have been levied for non-compliance in recent years',
+      'Confirmation that your project is going BEYOND what the unenforced regulation requires',
+    ],
+    warning: '⚠️ This is a legally sensitive area. Validators will scrutinize this carefully. Work with a local legal expert and your validation body (VVB) early to confirm your evidence is sufficient.',
+    next: 'common_practice',
+    nextLabel: 'Evidence documented — Proceed to Common Practice Test →'
+  },
+
+  {
+    id: 'stop_regulatory',
+    phase: 'additionality',
+    icon: '🚫',
+    category: 'STOP — Additionality Fails',
+    title: 'Additionality Fails: Regulatory Requirement Exists',
+    ref: 'Section 8.1 — Regulatory Surplus',
+    type: 'stop',
+    message: 'Your project fails the Regulatory Surplus Test and cannot generate VCS credits under VM0047.',
+    detail: 'If the activity is legally required, carbon finance cannot be considered "additional" — you must do it regardless. Consider whether the legal requirement can be modified, whether a different area of your land is free from such requirements, or whether another compliance pathway exists.',
+  },
+
+  {
+    id: 'common_practice',
+    phase: 'additionality',
+    icon: '🗺️',
+    category: 'Additionality — Test 2',
+    title: 'Common Practice Analysis',
+    ref: 'Section 8.2 — Common Practice Test',
+    type: 'choice',
+    question: 'Is afforestation/reforestation/revegetation common practice among landowners in your project region?',
+    explanation: `<strong>Common Practice Test:</strong> If most landowners in your region are ALREADY planting trees on similar land voluntarily, then your project is not additional — it's just doing what everyone else does anyway.
+    <br><br>You must analyze land use trends in your project's region. The region is defined as a geographically and socioeconomically homogeneous area around your project (typically defined by your analysis area, often a buffer of 50–100 km around the project).
+    <br><br><strong>If common practice IS occurring</strong>, you must provide evidence that your project has significant additional barriers that distinguish it from the common practice projects.`,
+    choices: [
+      { id: 'A', label: 'NOT common practice — very few similar projects exist', desc: 'Less than ~10–20% of similar land parcels in the region are being voluntarily reforested/afforested', next: 'barrier_analysis' },
+      { id: 'B', label: 'Somewhat common but project faces unique barriers', desc: 'Some similar activities occur but my project faces specific barriers that others do not', next: 'common_practice_barriers' },
+      { id: 'C', label: 'Clearly common practice in the region', desc: 'Most comparable landowners are already planting trees voluntarily on similar land types', next: 'stop_common_practice' },
+    ]
+  },
+
+  {
+    id: 'common_practice_barriers',
+    phase: 'additionality',
+    icon: '🗺️',
+    category: 'Additionality — Test 2',
+    title: 'Overcoming Common Practice with Documented Barriers',
+    ref: 'Section 8.2.3 — Exception to Common Practice',
+    type: 'info_continue',
+    question: 'If common practice exists, you must demonstrate unique exceptional barriers',
+    explanation: `Even if some similar activities are common, you can still pass if you demonstrate that your project faces <strong>exceptional barriers</strong> that do not affect the other "common" projects. Evidence needed:`,
+    requirements: [
+      'Map all comparable voluntary A/R projects in your analysis region — show their characteristics vs. yours',
+      'Demonstrate that the common projects benefit from conditions YOUR project does NOT have (e.g., better soil, road access, subsidies, proximity to markets, timber value)',
+      'Show that your project area faces specific economic, physical, or institutional barriers making it unviable without carbon finance',
+      'Provide quantitative financial analysis showing the project is NOT financially viable on timber/agricultural income alone',
+    ],
+    next: 'barrier_analysis',
+    nextLabel: 'Barriers documented — Proceed to Barrier Analysis →'
+  },
+
+  {
+    id: 'stop_common_practice',
+    phase: 'additionality',
+    icon: '🚫',
+    category: 'STOP — Additionality Fails',
+    title: 'Additionality Fails: Common Practice',
+    ref: 'Section 8.2 — Common Practice',
+    type: 'stop',
+    message: 'Your project fails the Common Practice Test.',
+    detail: 'If afforestation/reforestation is already common in your region, it cannot be considered additional carbon action. Consider whether your project has unique features that distinguish it, whether you can re-scope the project to include areas with stronger barriers, or whether a different region is being analyzed.',
+  },
+
+  {
+    id: 'barrier_analysis',
+    phase: 'additionality',
+    icon: '🧱',
+    category: 'Additionality — Test 3',
+    title: 'Barrier Analysis',
+    ref: 'Section 8.3 — Barrier Analysis',
+    type: 'choice',
+    question: 'What is the PRIMARY barrier preventing your project from happening without carbon credit revenue?',
+    explanation: `<strong>You must identify at least ONE real, documented barrier.</strong> This is the evidence that carbon finance is truly necessary to make the project happen. Choose the most significant barrier(s):`,
+    choices: [
+      { id: 'A', label: 'Financial / Investment Barrier', desc: 'The project is financially unviable without carbon revenue — cost of establishment, management, and opportunity cost of not using land for agriculture exceeds expected non-carbon returns', next: 'investment_barrier' },
+      { id: 'B', label: 'Technological Barrier', desc: 'Technology required (e.g., drought-resistant seedlings, specialized irrigation, specific planting equipment) is unavailable or unaffordable in the region', next: 'other_barrier' },
+      { id: 'C', label: 'Institutional / Capacity Barrier', desc: 'Lack of organizational capacity, knowledge, technical expertise, or government support structures prevents similar projects from being implemented', next: 'other_barrier' },
+      { id: 'D', label: 'Risk / Social Barrier', desc: 'High project risk (climate, political, tenure insecurity), social resistance, or lack of community buy-in prevents the project without external support', next: 'other_barrier' },
+    ]
+  },
+
+  {
+    id: 'investment_barrier',
+    phase: 'additionality',
+    icon: '💰',
+    category: 'Additionality — Investment Analysis',
+    title: 'Investment Barrier — Financial Viability Analysis',
+    ref: 'Section 8.3.1 — Investment Analysis',
+    type: 'info_continue',
+    question: 'How to demonstrate financial non-viability without carbon revenue',
+    explanation: `The investment barrier test requires a rigorous financial model showing the project has a <strong>negative or insufficient return on investment (ROI)</strong> without carbon credit income. This is typically done by calculating the Internal Rate of Return (IRR) or Net Present Value (NPV):`,
+    requirements: [
+      'Prepare a multi-year cash flow model (covering the entire crediting period, typically 20–30 years) with ALL project costs: land preparation, seedling purchase/nursery, planting labor, fencing/protection, monitoring, verification, insurance, management',
+      'Calculate expected non-carbon revenues: timber sales, non-timber forest products (NTFP), ecotourism, agriculture displaced — be conservative but realistic',
+      'Calculate NPV WITHOUT carbon revenue: if NPV < 0 or IRR < discount rate (typically 10–15% for developing countries), the financial barrier is established',
+      'Then calculate NPV WITH carbon revenue to show viability — this demonstrates carbon finance is the deciding factor',
+      'Sensitivity analysis: test key assumptions (timber price, labor cost, seedling survival rate) to confirm conclusions are robust',
+      'Benchmark: compare financial metrics to the opportunity cost of the most likely alternative land use (e.g., cattle ranching, cropland)',
+    ],
+    formula: 'NPV = Σ [Cash Flow_t / (1 + r)^t] for t = 0 to T\nIRR: the discount rate at which NPV = 0\nProject is additional if NPV_without_carbon < 0 OR IRR_without_carbon < Discount Rate',
+    next: 'additionality_complete',
+    nextLabel: 'Investment analysis complete →'
+  },
+
+  {
+    id: 'other_barrier',
+    phase: 'additionality',
+    icon: '🧱',
+    category: 'Additionality — Barrier Documentation',
+    title: 'Documenting Non-Financial Barriers',
+    ref: 'Section 8.3.2 — Other Barriers',
+    type: 'info_continue',
+    question: 'How to document and evidence technological, institutional, or risk barriers',
+    explanation: `Non-financial barriers are valid under VM0047 but require equally rigorous documentation. Evidence standards:`,
+    requirements: [
+      'TECHNOLOGICAL: Provide supplier quotes or market surveys showing technology is unavailable or costs are prohibitive in project region. Expert witness statements from local agricultural extension services acceptable.',
+      'INSTITUTIONAL: Government letters, NGO reports, or academic studies documenting lack of capacity/support structures. Show that comparable projects elsewhere had institutional support your region lacks.',
+      'RISK BARRIERS: Document specific risks (tenure disputes, conflict zones, climate volatility history) with objective third-party sources (World Bank risk indices, insurance quotes showing high premium, government security advisories)',
+      'SOCIAL BARRIERS: Community consultation reports showing initial resistance or complexity. Show that extensive engagement (required by FPIC anyway) was necessary to overcome barriers.',
+      'For ALL barriers: demonstrate that the specific barrier existed AT PROJECT START DATE — not added retrospectively',
+    ],
+    next: 'additionality_complete',
+    nextLabel: 'Barrier documented →'
+  },
+
+  {
+    id: 'additionality_complete',
+    phase: 'additionality',
+    icon: '🎯',
+    category: 'Additionality — Complete',
+    title: 'Additionality Assessment Summary',
+    ref: 'Section 8 — Additionality Complete',
+    type: 'info_continue',
+    question: 'You have passed all three additionality tests — document your findings',
+    explanation: `<strong>Well done!</strong> To formally satisfy additionality requirements, your Project Description (PD) must include a dedicated additionality section that:`,
+    requirements: [
+      'Explicitly states the regulatory surplus finding with supporting legal analysis',
+      'Defines the "analysis region" used for the common practice assessment and provides land use statistics',
+      'Identifies all identified barriers with supporting evidence documentation (financial models, expert letters, market surveys, etc.)',
+      'Is reviewed and confirmed by the Validation/Verification Body (VVB) during project validation',
+      'Is updated if project conditions materially change during the crediting period',
+    ],
+    info: '💡 Pro tip: Engage your VVB early in the additionality analysis. Validators have seen many projects and can flag issues before you invest too much time in a flawed approach.',
+    next: 'quantification_start',
+    nextLabel: 'Additionality documented — Proceed to Quantification →'
+  },
+
+  // ============================
+  // PHASE 4: QUANTIFICATION
+  // ============================
+  {
+    id: 'quantification_start',
+    phase: 'quantification',
+    icon: '📏',
+    category: 'GHG Quantification',
+    title: 'Net GHG Removals — The Core Calculation',
+    ref: 'Section 9 — Quantification of GHG Removals',
+    type: 'info_continue',
+    question: 'Overview of the VM0047 quantification framework',
+    explanation: `<strong>Net GHG removals</strong> = what you actually get credited for. The fundamental equation is:
+    <br><br>The key principle: you can only claim removals you can <strong>measure, monitor, and verify</strong> — and you must deduct any project-related emissions.`,
+    requirements: [
+      'STEP 1: Calculate Project Carbon Stock increases across all selected pools (how much new carbon your trees are adding each year)',
+      'STEP 2: Calculate Baseline Carbon Stock changes (what would have happened without you)',
+      'STEP 3: Calculate Project Emissions (machinery, fertilizer, fire, etc.)',
+      'STEP 4: Calculate Leakage (emissions displaced outside project boundary)',
+      'STEP 5: Apply Buffer Pool deduction (the risk reversal buffer)',
+      'STEP 6: Net Credits = (Project Stocks – Baseline Stocks) – Project Emissions – Leakage – Buffer Deduction',
+    ],
+    formula: 'NER_t = ΔCWP_t - ΔCBSL_t - GHGproject_t - LK_t - Buffer_t\nNER = Net Emission Reductions/Removals (tCO₂e)\nΔC = Change in carbon stocks\nLK = Leakage\nBuffer = Risk buffer deduction',
+    next: 'allometric_equations',
+    nextLabel: 'Understand Framework — Allometric Equations →'
+  },
+
+  {
+    id: 'allometric_equations',
+    phase: 'quantification',
+    icon: '📐',
+    category: 'GHG Quantification',
+    title: 'Biomass & Allometric Equations',
+    ref: 'Section 9.2 — Biomass Estimation',
+    type: 'choice',
+    question: 'Which allometric equations will you use to estimate tree biomass?',
+    explanation: `<strong>Allometric equations</strong> are mathematical formulas that convert easy-to-measure tree dimensions (diameter, height) into biomass estimates. The choice of equation significantly affects your credit calculations. More precise equations = more accurate (and often higher) credits.
+    <br><br><strong>Diameter at Breast Height (DBH)</strong> = tree diameter measured at 1.3m above ground — the standard measurement in forest inventories.`,
+    choices: [
+      { id: 'A', label: 'Species-specific local equations', desc: 'Equations developed specifically for your tree species in your region — most accurate, highest credits if trees are well-studied', next: 'tier_selection' },
+      { id: 'B', label: 'Pantropical/regional equations', desc: 'General equations for tropical or temperate forests (e.g., Chave et al. 2014 for tropics, Jenkins et al. for temperate) — good accuracy, widely accepted', next: 'tier_selection' },
+      { id: 'C', label: 'IPCC Tier 1 default factors', desc: 'Use IPCC 2006 default biomass density values by biome — simplest approach but most conservative, lowest credits', next: 'tier_selection' },
+      { id: 'D', label: 'I need to develop new equations', desc: 'No suitable published equations exist — I need to conduct destructive sampling to develop site-specific equations', next: 'new_equations' },
+    ]
+  },
+
+  {
+    id: 'new_equations',
+    phase: 'quantification',
+    icon: '🔬',
+    category: 'GHG Quantification',
+    title: 'Developing New Allometric Equations',
+    ref: 'Section 9.2.3 — Custom Allometric Equations',
+    type: 'info_continue',
+    question: 'Protocol for developing project-specific allometric equations',
+    explanation: `If no published equations exist for your species/region, you may develop new ones through destructive sampling. This is time-consuming and costly but results in the most accurate (and often most lucrative) accounting:`,
+    requirements: [
+      'Sample minimum 50–100 trees per species across the full diameter range present in your project (spanning at least DBH 5cm to expected maximum DBH)',
+      'Fell trees, dry at 65°C until constant weight, weigh each biomass component separately (stem, branches, foliage)',
+      'Record DBH, total height, and wood density for each sample tree',
+      'Fit regression models (typically log-log linear: ln(AGB) = a + b×ln(DBH) + c×ln(height))',
+      'Report model fit statistics (R², RMSE, relative RMSE) — typically require R² > 0.90 for acceptance',
+      'Have equations peer-reviewed or validated by an independent forestry expert before use in the project',
+    ],
+    next: 'tier_selection',
+    nextLabel: 'Protocol understood →'
+  },
+
+  {
+    id: 'tier_selection',
+    phase: 'quantification',
+    icon: '🎚️',
+    category: 'GHG Quantification',
+    title: 'IPCC Tier Selection for Carbon Stock Monitoring',
+    ref: 'Section 9.3 — Monitoring Tiers',
+    type: 'info_continue',
+    question: 'Selecting your monitoring tier — accuracy vs. cost tradeoff',
+    explanation: `VM0047 uses IPCC Tier levels to define the rigor of carbon measurement. Higher tiers = more accurate = more credits but higher monitoring costs:`,
+    requirements: [
+      'TIER 1: Use IPCC default biomass density and carbon fraction values (CF = 0.47). No field measurements of biomass required. Appropriate for small projects with low credit volume.',
+      'TIER 2: Use country-specific or region-specific biomass data from national forest inventories or peer-reviewed literature. Moderate accuracy. Recommended for most projects.',
+      'TIER 3: Project-specific allometric equations from field measurements. Highest accuracy. Required for large projects (>10,000 tCO₂e/year) or where Tier 1/2 would lead to significant inaccuracy.',
+      'For SOC: Tier 1 = IPCC default stock change factors; Tier 2 = country/region data; Tier 3 = site-specific measurements',
+    ],
+    info: '💡 Most mid-size ARR projects use Tier 2 for aboveground biomass and Tier 1 for all other pools. This balances accuracy with cost and is generally acceptable to validators.',
+    next: 'uncertainty',
+    nextLabel: 'Tier selected — Uncertainty Assessment →'
+  },
+
+  {
+    id: 'uncertainty',
+    phase: 'quantification',
+    icon: '📉',
+    category: 'GHG Quantification',
+    title: 'Uncertainty Assessment & Deductions',
+    ref: 'Section 9.5 — Uncertainty Analysis',
+    type: 'info_continue',
+    question: 'Managing and quantifying measurement uncertainty',
+    explanation: `<strong>Uncertainty</strong> is the range of possible values around your carbon estimate. VM0047 requires you to quantify uncertainty and may require deductions if uncertainty is high. High uncertainty = lower confidence = fewer credits.`,
+    requirements: [
+      'Calculate the coefficient of variation (CV%) for your biomass estimates: CV = (Standard Deviation / Mean) × 100',
+      'If CV > 15% at 90% confidence interval, you must apply an uncertainty deduction to your carbon estimate',
+      'Deduction formula: Use the lower bound of the 90% confidence interval as your credited estimate (not the mean)',
+      'Common sources of uncertainty: allometric equation error, plot measurement error, spatial sampling design, root-to-shoot ratio selection, carbon fraction assumptions',
+      'Propagate uncertainties through the entire calculation chain using standard error propagation methods',
+      'Document all uncertainty components in a transparent uncertainty assessment table in your Project Description',
+    ],
+    formula: 'If CV > 15%: Apply deduction\nCredited_estimate = Mean - (1.645 × Standard Error)\n(Lower bound of 90% one-sided confidence interval)',
+    next: 'buffer_pool',
+    nextLabel: 'Uncertainty understood — Buffer Pool →'
+  },
+
+  {
+    id: 'buffer_pool',
+    phase: 'quantification',
+    icon: '🛡️',
+    category: 'GHG Quantification',
+    title: 'VCS Buffer Pool Contribution',
+    ref: 'VCS Standard Section 3.14 — Non-Permanence Risk',
+    type: 'info_continue',
+    question: 'Understanding and calculating your buffer pool contribution',
+    explanation: `<strong>The Buffer Pool</strong> is Verra's insurance mechanism against "reversals" — situations where your sequestered carbon is later released back to the atmosphere (due to fire, disease, storm, drought, or political instability).
+    <br><br>A percentage of your gross credits is withheld and placed into the VCS Buffer Pool. If your project suffers a reversal, Verra cancels buffer credits to compensate — rather than penalizing you directly. You NEVER receive the buffer credits as tradeable VCUs.`,
+    requirements: [
+      'Complete the Non-Permanence Risk Report (NPRR) using the VCS Non-Permanence Risk Tool — this is a detailed risk scoring exercise across multiple risk categories',
+      'Risk categories scored: Risk of fire, pests/disease, hydrology change, land tenure security, political/regulatory risk, socioeconomic risk, project management capacity',
+      'Each risk factor is scored 0–3; total score determines your buffer percentage',
+      'Typical buffer contributions for ARR projects: 10–20% of gross credits withheld',
+      'Buffer deduction is applied EACH verification period, not just once',
+      'Risk score must be updated at each verification — if project conditions improve, buffer % can decrease',
+    ],
+    info: '💡 Buffer pool contributions are NOT permanent — they are released back to the pool over time as the project demonstrates permanence. However, you never personally benefit from buffer credits being released; they are cancelled on project end.',
+    next: 'leakage_start',
+    nextLabel: 'Buffer understood — Proceed to Leakage →'
+  },
+
+  // ============================
+  // PHASE 5: LEAKAGE
+  // ============================
+  {
+    id: 'leakage_start',
+    phase: 'leakage',
+    icon: '🔄',
+    category: 'Leakage Assessment',
+    title: 'Leakage — Displaced Emissions Outside the Boundary',
+    ref: 'Section 10 — Leakage',
+    type: 'choice',
+    question: 'Does your project potentially cause greenhouse gas emissions OUTSIDE your project boundary?',
+    explanation: `<strong>Leakage</strong> occurs when your project inadvertently causes emissions elsewhere. Classic example: You plant trees on farmland, displacing the farmer who then clears a NEW patch of forest nearby to maintain their food production. Your project caused that deforestation — it must be accounted for.
+    <br><br>VM0047 identifies several leakage pathways you must assess:`,
+    choices: [
+      { id: 'A', label: 'Activity displacement leakage', desc: 'Agricultural, grazing, or other activities previously on project land are displaced to land outside the boundary', next: 'leakage_activity' },
+      { id: 'B', label: 'Market leakage', desc: 'If project area was producing commodities (timber, crops), removing that production might stimulate production elsewhere', next: 'leakage_market' },
+      { id: 'C', label: 'Minimal leakage risk', desc: 'Project is on genuinely abandoned/degraded land with no prior economic use being displaced', next: 'leakage_minimal' },
+      { id: 'D', label: 'Multiple leakage pathways', desc: 'Both activity displacement and market leakage may apply', next: 'leakage_activity' },
+    ]
+  },
+
+  {
+    id: 'leakage_activity',
+    phase: 'leakage',
+    icon: '🔄',
+    category: 'Leakage Assessment',
+    title: 'Activity Displacement Leakage',
+    ref: 'Section 10.2 — Activity Displacement',
+    type: 'info_continue',
+    question: 'Calculating activity displacement leakage',
+    explanation: `If land previously used for agriculture or grazing is incorporated into your project, those activities may shift elsewhere, causing emissions you must account for:`,
+    requirements: [
+      'Identify all prior land uses (grazing density, crop production, fuelwood collection) and the people/communities who depended on them',
+      'Assess through community consultations and land use surveys whether displaced activities are likely to continue on non-project land',
+      'Apply the VM0047 default leakage fraction: typically 10–20% of the carbon benefit is deducted for activity displacement leakage (based on research in your region)',
+      'Alternatively, conduct a site-specific study quantifying actual displacement (requires monitoring of leakage belt — a defined zone around project boundary)',
+      'Livestock displacement: if cattle are moved, calculate methane emissions from enteric fermentation and manure management on new lands',
+    ],
+    formula: 'LK_activity = ΔC_displaced × LF\nLF = Leakage Fraction (Verra default or site-specific)\nΔC_displaced = Carbon removals attributable to displaced area',
+    next: 'leakage_market',
+    nextLabel: 'Activity leakage understood →'
+  },
+
+  {
+    id: 'leakage_market',
+    phase: 'leakage',
+    icon: '📦',
+    category: 'Leakage Assessment',
+    title: 'Market Leakage',
+    ref: 'Section 10.3 — Market Leakage',
+    type: 'info_continue',
+    question: 'Assessing market leakage from timber or agricultural commodity displacement',
+    explanation: `Market leakage applies if the land previously supplied timber, crops, or other commodities to regional/global markets. Withdrawing that supply may stimulate production elsewhere:`,
+    requirements: [
+      'Determine if the project area was previously commercially productive (timber extraction, cash crops, livestock for sale)',
+      'If commercially productive, apply IPCC/VCS standard market leakage discount of 20% of project net emissions reductions for timber production areas',
+      'For agricultural commodities, assess whether the project area is a significant supplier (>5% of regional supply) — if not, market leakage is likely negligible and can be excluded as de minimis',
+      'Document the market analysis with evidence of prior production volumes and market share',
+    ],
+    info: '💡 Most small-to-medium ARR projects on marginal or degraded land can demonstrate market leakage is de minimis (<5% of project benefits) and exclude it with appropriate documentation.',
+    next: 'leakage_complete',
+    nextLabel: 'Market leakage assessed →'
+  },
+
+  {
+    id: 'leakage_minimal',
+    phase: 'leakage',
+    icon: '✅',
+    category: 'Leakage Assessment',
+    title: 'Confirming Minimal Leakage',
+    ref: 'Section 10.1 — Leakage Screening',
+    type: 'info_continue',
+    question: 'Documenting why leakage is negligible',
+    explanation: `Even if leakage appears minimal, you must explicitly document and justify this finding in your Project Description. Required evidence:`,
+    requirements: [
+      'Demonstrate through land use surveys and interviews that no significant prior economic activities occurred on project land',
+      'Show that the land was genuinely abandoned, degraded, or unproductive (satellite imagery time series, productivity indices)',
+      'Confirm with community consultations that no local livelihoods depended on the project area',
+      'Document that the surrounding landscape provides sufficient alternative land/resources that any minor displacements are accommodated without causing emissions',
+    ],
+    next: 'leakage_complete',
+    nextLabel: 'Leakage documented →'
+  },
+
+  {
+    id: 'leakage_complete',
+    phase: 'leakage',
+    icon: '✅',
+    category: 'Leakage — Complete',
+    title: 'Total Leakage Calculation',
+    ref: 'Section 10.4 — Total Leakage',
+    type: 'info_continue',
+    question: 'Compile total leakage deduction',
+    explanation: `Sum all leakage types to get your total leakage deduction. This is subtracted from your gross project carbon removals:`,
+    requirements: [
+      'LK_total = LK_activity + LK_market + any other identified leakage types',
+      'Express leakage as tCO₂e per year and cumulatively over the crediting period',
+      'Apply the leakage deduction BEFORE the buffer pool deduction in your net calculation',
+      'Monitor leakage indicators throughout the project (e.g., annual satellite monitoring of leakage belt for evidence of land use change)',
+    ],
+    formula: 'LK_total_t = LK_activity_t + LK_market_t\nNet credits before buffer = ΔC_project_t - ΔC_baseline_t - GHG_project_t - LK_total_t',
+    next: 'monitoring_start',
+    nextLabel: 'Leakage complete — Proceed to Monitoring →'
+  },
+
+  // ============================
+  // PHASE 6: MONITORING
+  // ============================
+  {
+    id: 'monitoring_start',
+    phase: 'monitoring',
+    icon: '📡',
+    category: 'Monitoring Plan',
+    title: 'Monitoring Plan Requirements',
+    ref: 'Section 11 — Monitoring',
+    type: 'info_continue',
+    question: 'Overview of VM0047 monitoring requirements',
+    explanation: `<strong>The Monitoring Plan (MP)</strong> is a critical project document that specifies exactly HOW and WHEN you will measure all the parameters needed to calculate net GHG removals. The MP must be approved by your VVB during validation and strictly followed during the project.`,
+    requirements: [
+      'Define ALL parameters to be monitored, the frequency of monitoring, the method/instrument used, and the responsible person for each measurement',
+      'Establish permanent monitoring plots (PMPs) — fixed locations that are re-measured every verification period',
+      'Design a statistically sound sampling strategy (systematic grid, stratified random, or cluster design) with adequate sample size for the precision level required',
+      'For carbon pools measured in the field: minimum 90% confidence level with ≤10% relative margin of error is typically required',
+      'Include a data management system: how measurements are recorded, stored, quality-checked, and archived for auditing',
+      'Define what triggers an "unplanned project event" report (fire, storm, pest outbreak) and how such events are documented',
+    ],
+    next: 'monitoring_plots',
+    nextLabel: 'Plan outlined — Monitoring Plot Design →'
+  },
+
+  {
+    id: 'monitoring_plots',
+    phase: 'monitoring',
+    icon: '🌐',
+    category: 'Monitoring Plan',
+    title: 'Permanent Monitoring Plot Design',
+    ref: 'Section 11.3 — Permanent Monitoring Plots',
+    type: 'info_continue',
+    question: 'Designing your permanent monitoring plot network',
+    explanation: `<strong>Permanent Monitoring Plots (PMPs)</strong> are the backbone of your carbon accounting. They are fixed, georeferenced sample areas revisited at every verification to track carbon stock changes over time:`,
+    requirements: [
+      'Plot size: typically 250–1000 m² (25×10m, 20×20m, or circular plots with r=17.8m). Smaller plots for dense plantations, larger for natural regeneration.',
+      'Minimum number of plots: determined by statistical analysis — usually at least 30 plots per stratum is required for acceptable precision, though many projects use 50–100+',
+      'Stratification: if project has different forest types, species compositions, or planting years, stratify plots accordingly and sample each stratum separately',
+      'Plot establishment: mark plot centers with permanent stakes/rebar + GPS coordinates to <3m accuracy. Photograph from consistent positions at each visit.',
+      'Nested sub-plots: use nested plot design with large plots for large trees (DBH>5cm), smaller sub-plots for saplings and seedlings',
+      'Re-measurement frequency: at minimum every 5 years, though most projects measure every 1–2 years for early project stages',
+    ],
+    next: 'monitoring_parameters',
+    nextLabel: 'Plot design understood →'
+  },
+
+  {
+    id: 'monitoring_parameters',
+    phase: 'monitoring',
+    icon: '📊',
+    category: 'Monitoring Plan',
+    title: 'Parameters to Monitor',
+    ref: 'Section 11.4 — Monitored Parameters',
+    type: 'checklist',
+    question: 'Confirm all required monitoring parameters are included in your Monitoring Plan',
+    items: [
+      { id: 'm1', text: 'DBH (diameter at breast height, 1.3m) of all trees with DBH ≥ 5cm within each plot — measured with diameter tape or calipers, recorded per tree with species ID' },
+      { id: 'm2', text: 'Tree height (total height) — measured with hypsometer or clinometer for dominant/co-dominant trees in each plot; used in height-diameter models' },
+      { id: 'm3', text: 'Tree species identification — all species recorded; voucher specimens collected for unknown species; wood density database consulted' },
+      { id: 'm4', text: 'Seedling/sapling density (for trees <5cm DBH) — counted in nested sub-plots, species identified where possible' },
+      { id: 'm5', text: 'Deadwood volume — measured by line-intercept transects or systematic sampling within plots if DOM pool is included' },
+      { id: 'm6', text: 'Soil carbon (if SOC pool included) — soil cores to 30cm minimum at fixed points within plots, bulk density measured separately' },
+      { id: 'm7', text: 'Project activity data — area planted each year, species used, seedling survival rates, fertilizer applied (type and quantity), machinery fuel use' },
+      { id: 'm8', text: 'Disturbance events — record any fires, storms, pest/disease outbreaks, unauthorized logging or encroachment, with estimated affected area' },
+      { id: 'm9', text: 'Leakage belt monitoring — annual satellite imagery review of defined leakage zone around project boundary for land use change detection' },
+    ],
+    next: 'monitoring_frequency',
+    nextLabel: 'Parameters confirmed →'
+  },
+
+  {
+    id: 'monitoring_frequency',
+    phase: 'monitoring',
+    icon: '📅',
+    category: 'Monitoring Plan',
+    title: 'Monitoring & Verification Schedule',
+    ref: 'Section 11.5 — Verification Periods',
+    type: 'info_continue',
+    question: 'Setting your verification schedule and monitoring timeline',
+    explanation: `<strong>Verification</strong> is when an accredited third-party auditor (VVB — Validation/Verification Body) reviews your monitoring data and confirms your credit claims. VM0047 and VCS rules specify:`,
+    requirements: [
+      'First verification period: Cannot start until at least 1 year after project start. Most projects do first verification 3–5 years after project start to allow meaningful biomass accumulation.',
+      'Subsequent verification periods: Minimum 1 year between verifications; maximum 5 years (VCS allows up to 5 years, but standard market practice is every 3–5 years)',
+      'Monitoring reports (MRs) are submitted to the VVB at each verification period end — these contain all monitoring data and credit calculations',
+      'Annual internal monitoring reports should be prepared even in non-verification years — these are your project records and early warning system',
+      'All monitoring instruments must be calibrated according to manufacturer specifications; calibration records kept for auditing',
+      'Chain of custody: data must be traceable from field measurement → data entry → analysis → credit calculation with no gaps',
+    ],
+    info: '📅 Crediting Period: VM0047 projects have a crediting period of 20 years (renewable once for 20 more years, with re-validation). Plan your monitoring budget for the FULL crediting period upfront.',
+    next: 'documentation_start',
+    nextLabel: 'Schedule set — Proceed to Documentation →'
+  },
+
+  // ============================
+  // PHASE 7: DOCUMENTATION
+  // ============================
+  {
+    id: 'documentation_start',
+    phase: 'documentation',
+    icon: '📄',
+    category: 'Project Documentation',
+    title: 'Required Project Documents — Complete Checklist',
+    ref: 'VCS Standard Section 3.22 — Project Documentation',
+    type: 'checklist',
+    question: 'Confirm all required project documents are being prepared',
+    items: [
+      { id: 'd1', text: 'Project Description (PD) — the master document covering all aspects: eligibility, baseline, additionality, quantification, leakage, monitoring, stakeholder engagement. Follows the VCS PD template.' },
+      { id: 'd2', text: 'Monitoring Plan (MP) — either embedded in PD or as separate document; must be sufficiently detailed for validators to assess compliance' },
+      { id: 'd3', text: 'Non-Permanence Risk Report (NPRR) — completed using VCS Non-Permanence Risk Tool; determines buffer pool % contribution' },
+      { id: 'd4', text: 'Baseline Determination Spreadsheet — all baseline carbon stock calculations with input data, intermediate calculations, and final results; must be auditable' },
+      { id: 'd5', text: 'Stakeholder Consultation Report — evidence of public comment period (minimum 30 days), responses to comments received, FPIC documentation for indigenous communities' },
+      { id: 'd6', text: 'Land tenure documentation — legal titles, lease agreements, land use permits, or equivalent documentation proving right to operate' },
+      { id: 'd7', text: 'Validation Report — issued by your VVB after validation; confirms project meets all VCS and VM0047 requirements. Required before first VCU issuance.' },
+      { id: 'd8', text: 'Monitoring Reports (MRs) — submitted at each verification period; contain all measured data, calculations, and credit claim' },
+      { id: 'd9', text: 'Verification Reports — issued by VVB after each verification; confirms monitoring data and credit calculations are correct. Required for VCU issuance.' },
+    ],
+    next: 'safeguards',
+    nextLabel: 'Documents confirmed →'
+  },
+
+  {
+    id: 'safeguards',
+    phase: 'documentation',
+    icon: '🛡️',
+    category: 'Social & Environmental Safeguards',
+    title: 'VCS AFOLU Requirements & CCB Standards',
+    ref: 'VCS AFOLU Requirements & CCB Standards',
+    type: 'info_continue',
+    question: 'Ensuring social and environmental safeguards compliance',
+    explanation: `<strong>AFOLU projects (Agriculture, Forestry, Other Land Use)</strong> like ARR must satisfy social and environmental safeguards. While not always mandatory, the Climate, Community and Biodiversity (CCB) Standards are strongly recommended by buyers and co-registration significantly increases credit market value:`,
+    requirements: [
+      'SOCIAL SAFEGUARDS: Demonstrate no net negative impacts on local communities; document all community benefit-sharing arrangements; confirm no forced displacement or restriction of customary resource access rights',
+      'BIODIVERSITY: Ensure project does not introduce invasive species; native species should be prioritized; monoculture plantation risks must be assessed and managed',
+      'CCB STANDARDS: If co-registering with CCB (highly recommended for premium pricing): document community development co-benefits, biodiversity conservation benefits, and climate adaptation benefits',
+      'SDGS: Document contribution to relevant UN Sustainable Development Goals (typical SDGs: 13-Climate Action, 15-Life on Land, 1-No Poverty, 8-Decent Work)',
+      'Grievance mechanism: establish and document a formal process for local people to raise concerns about the project — must be accessible, transparent, and responsive',
+    ],
+    next: 'validation_process',
+    nextLabel: 'Safeguards understood →'
+  },
+
+  {
+    id: 'validation_process',
+    phase: 'documentation',
+    icon: '🔏',
+    category: 'Validation & Registration',
+    title: 'VVB Validation Process',
+    ref: 'VCS Standard — Validation Requirements',
+    type: 'info_continue',
+    question: 'Understanding the validation and registration process',
+    explanation: `<strong>Validation</strong> is the independent third-party audit that confirms your Project Description meets all VCS and VM0047 requirements BEFORE any credits are issued. This is a critical quality gate:`,
+    requirements: [
+      'SELECT A VVB: Choose an accredited Validation/Verification Body from Verra\'s approved list. Engage them EARLY — ideally during project design, not after all documents are written.',
+      'DOCUMENT SUBMISSION: Submit complete PD, MP, NPRR, and all supporting documents to VVB. Allow 1–3 months for initial review.',
+      'SITE VISIT: VVB conducts at least one site visit to inspect project area, verify land use history claims, and interview community members',
+      'VALIDATION REPORT: VVB issues a Validation Report confirming compliance or listing required corrective actions (CARs) and clarification requests (CLs). You must resolve all CARs before validation is complete.',
+      'VERRA REVIEW: Submit validated PD and Validation Report to Verra. Verra conducts a completeness check and registers the project. First registration = project is official on the Verra registry.',
+      'PIPELINE LISTING: Consider listing the project as "under development" in Verra\'s project pipeline during document preparation — builds market credibility.',
+    ],
+    next: 'final_checklist',
+    nextLabel: 'Process understood — Final Compliance Review →'
+  },
+
+  {
+    id: 'final_checklist',
+    phase: 'documentation',
+    icon: '🏆',
+    category: 'Final Compliance Review',
+    title: 'Pre-Submission Final Compliance Checklist',
+    ref: 'All VM0047 Sections',
+    type: 'checklist',
+    question: 'Final check before submitting to Verra — confirm all critical items are complete',
+    items: [
+      { id: 'f1', text: '✅ Land eligibility confirmed with documented evidence (satellite imagery, historical records) — land was non-forested at both Jan 19, 2011 and project start date' },
+      { id: 'f2', text: '✅ Project boundary fully delineated with GPS coordinates and GIS shapefile; area in hectares confirmed' },
+      { id: 'f3', text: '✅ All three additionality tests passed and documented: regulatory surplus, common practice, barrier analysis' },
+      { id: 'f4', text: '✅ Baseline carbon stocks measured and calculated for all selected pools; methodology matches selected IPCC tier' },
+      { id: 'f5', text: '✅ Project emission sources identified and quantification methods defined; de minimis exclusions justified' },
+      { id: 'f6', text: '✅ Leakage assessment completed; all relevant pathways quantified or justified as de minimis' },
+      { id: 'f7', text: '✅ Non-Permanence Risk Report completed; buffer pool % determined; risk mitigation measures documented' },
+      { id: 'f8', text: '✅ Monitoring Plan complete with plot design, parameter list, sampling protocol, data management procedures, and verification schedule' },
+      { id: 'f9', text: '✅ Stakeholder consultation completed (minimum 30-day comment period); all comments received and addressed' },
+      { id: 'f10', text: '✅ FPIC obtained from all indigenous/local communities with customary rights in or near project area' },
+      { id: 'f11', text: '✅ Legal tenure documentation in order; right to operate confirmed' },
+      { id: 'f12', text: '✅ VVB engaged and initial project documentation submitted for validation review' },
+    ],
+    next: 'complete',
+    nextLabel: 'All confirmed — View Project Summary →'
+  },
+
+  // ============================
+  // COMPLETE
+  // ============================
+  {
+    id: 'complete',
+    phase: 'documentation',
+    icon: '🎉',
+    category: 'Complete',
+    title: 'VM0047 Compliance Assessment Complete',
+    ref: 'Full Methodology',
+    type: 'complete',
+  },
+];
+
+// ======================================================
+// STATE
+// ======================================================
+let currentStepId = 'start';
+let history = [];
+let answers = {};
+let completedPhases = new Set();
+let stepCount = 0;
+
+const totalSteps = steps.filter(s => s.type !== 'stop' && s.type !== 'complete').length;
+
+function getStep(id) {
+  return steps.find(s => s.id === id);
+}
+
+function getCurrentPhaseIndex(phaseId) {
+  return phases.findIndex(p => p.id === phaseId);
+}
+
+// ======================================================
+// RENDER
+// ======================================================
+function render() {
+  const step = getStep(currentStepId);
+  renderPhaseNav(step.phase);
+  renderBreadcrumb(step);
+  renderProgress();
+
+  const container = document.getElementById('step-container');
+  container.innerHTML = '';
+
+  if (step.type === 'stop') {
+    container.innerHTML = renderStop(step);
+    return;
+  }
+  if (step.type === 'complete') {
+    container.innerHTML = renderComplete();
+    return;
+  }
+
+  container.innerHTML = renderCard(step);
+  attachHandlers(step);
+}
+
+function renderPhaseNav(activePhase) {
+  const nav = document.getElementById('phase-nav');
+  nav.innerHTML = phases.map(p => {
+    let cls = 'phase-tab';
+    if (p.id === activePhase) cls += ' active';
+    else if (completedPhases.has(p.id)) cls += ' completed';
+    return `<div class="${cls}">${p.label}</div>`;
+  }).join('');
+}
+
+function renderBreadcrumb(step) {
+  const bc = document.getElementById('breadcrumb');
+  const trail = [
+    { label: 'VM0047' },
+    { label: phases.find(p => p.id === step.phase)?.label || '' },
+    { label: step.title, current: true }
+  ];
+  bc.innerHTML = trail.map((item, i) =>
+    `<span class="bc-item${item.current ? ' current' : ''}">${item.label}</span>${i < trail.length - 1 ? '<span class="bc-sep">›</span>' : ''}`
+  ).join('');
+}
+
+function renderProgress() {
+  const fill = document.getElementById('prog-fill');
+  const count = document.getElementById('prog-count');
+  const pct = Math.round((stepCount / totalSteps) * 100);
+  fill.style.width = pct + '%';
+  count.textContent = `Step ${stepCount} of ${totalSteps}`;
+}
+
+function renderCard(step) {
+  let body = '';
+
+  const explanationHtml = `<div class="question-explanation">${step.explanation || ''}</div>`;
+
+  if (step.type === 'choice') {
+    const letters = ['A','B','C','D','E'];
+    body = `
+      <div class="question-text">${step.question}</div>
+      ${explanationHtml}
+      <div class="choices">
+        ${step.choices.map((c, i) => `
+          <button class="choice-btn" data-next="${c.next}" data-id="${c.id}" onclick="handleChoice('${c.next}', '${step.id}', '${c.label}')">
+            <div class="choice-letter">${letters[i]}</div>
+            <div class="choice-content">
+              <div class="choice-label">${c.label} ${c.tag ? `<span class="tag">${c.tag}</span>` : ''}</div>
+              <div class="choice-desc">${c.desc}</div>
+            </div>
+          </button>`).join('')}
+      </div>
+    `;
+  } else if (step.type === 'checklist') {
+    body = `
+      <div class="question-text">${step.question}</div>
+      ${explanationHtml}
+      <p class="multi-select-note">// Click each item to confirm — check all boxes to continue</p>
+      <ul class="checklist" id="checklist">
+        ${step.items.map(item => `
+          <li id="ci-${item.id}" onclick="toggleCheck('${item.id}')">
+            <div class="check-box" id="cb-${item.id}"></div>
+            <span>${item.text}</span>
+          </li>`).join('')}
+      </ul>
+      <div class="btn-row">
+        ${history.length > 0 ? `<button class="btn-secondary" onclick="goBack()">← Back</button>` : ''}
+        <button class="btn-continue" id="continue-btn" onclick="handleContinue('${step.next}')" disabled>
+          ${step.nextLabel || 'Continue →'}
+        </button>
+      </div>
+    `;
+  } else if (step.type === 'info_continue') {
+    let reqHtml = '';
+    if (step.requirements && step.requirements.length) {
+      reqHtml = `<div class="requirement-box">
+        <h4>Requirements</h4>
+        <ul class="req-list">${step.requirements.map(r => `<li>${r}</li>`).join('')}</ul>
+      </div>`;
+    }
+    let warningHtml = step.warning ? `<div class="warning-box"><span class="warning-icon">⚠️</span><div class="warning-text">${step.warning}</div></div>` : '';
+    let infoHtml = step.info ? `<div class="info-box"><span style="font-size:18px;flex-shrink:0">💡</span><div class="info-text">${step.info}</div></div>` : '';
+    let formulaHtml = step.formula ? `<div class="formula-box"><div class="f-label">// Formula</div>${step.formula.replace(/\n/g, '<br>')}</div>` : '';
+    body = `
+      <div class="question-text">${step.question}</div>
+      ${explanationHtml}
+      ${reqHtml}
+      ${formulaHtml}
+      ${warningHtml}
+      ${infoHtml}
+      <div class="btn-row">
+        ${history.length > 0 ? `<button class="btn-secondary" onclick="goBack()">← Back</button>` : ''}
+        <button class="btn-continue" onclick="handleContinue('${step.next}')">
+          ${step.nextLabel || 'Continue →'}
+        </button>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="card">
+      <div class="card-header">
+        <div class="step-icon">${step.icon}</div>
+        <div class="step-meta">
+          <div class="step-category">${step.category.toUpperCase()}</div>
+          <div class="step-title">${step.title}</div>
+          <div class="step-ref">${step.ref}</div>
+        </div>
+      </div>
+      <div class="card-body">
+        ${body}
+        ${renderHistory()}
+      </div>
+    </div>`;
+}
+
+function renderStop(step) {
+  return `
+    <div class="card">
+      <div class="card-body">
+        <div class="stop-screen">
+          <div class="stop-icon">🚫</div>
+          <h2>${step.message}</h2>
+          <p>${step.detail}</p>
+          <button class="btn-continue" onclick="restartProject()">↺ Start Over</button>
+          ${history.length > 0 ? `<br><br><button class="btn-secondary" onclick="goBack()">← Go Back & Reconsider</button>` : ''}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderComplete() {
+  const phaseLabels = [...completedPhases].map(id => phases.find(p => p.id === id)?.label).join(', ');
+  return `
+    <div class="card">
+      <div class="card-body">
+        <div class="success-screen">
+          <div class="success-icon">🌳</div>
+          <h2>Methodology Compliance Complete</h2>
+          <p>You have navigated all required sections of VM0047. Your project has met the key eligibility, baseline, additionality, quantification, leakage, monitoring, and documentation requirements for Verra VCS certification.</p>
+          <div class="summary-grid">
+            <div class="summary-card"><div class="sc-label">Methodology</div><div class="sc-value">VM0047 v1.0 — ARR</div></div>
+            <div class="summary-card"><div class="sc-label">Standard</div><div class="sc-value">Verra VCS (Verified Carbon Standard)</div></div>
+            <div class="summary-card"><div class="sc-label">Sections Covered</div><div class="sc-value">All 7 Required Phases</div></div>
+            <div class="summary-card"><div class="sc-label">Steps Completed</div><div class="sc-value">${stepCount} Decision Points</div></div>
+            <div class="summary-card"><div class="sc-label">Credit Type</div><div class="sc-value">VCUs (Verified Carbon Units)</div></div>
+            <div class="summary-card"><div class="sc-label">Next Step</div><div class="sc-value">Submit PD to VVB for Validation</div></div>
+          </div>
+          <br>
+          <button class="btn-continue" onclick="restartProject()" style="margin-top:16px">↺ Start New Assessment</button>
+        </div>
+        ${renderHistory()}
+      </div>
+    </div>`;
+}
+
+function renderHistory() {
+  if (history.length === 0) return '';
+  return `
+    <div class="path-history">
+      <h4>// Decision Path</h4>
+      ${history.slice(-8).map((h, i) => `
+        <div class="history-item">
+          <span class="hi-step">${String(i+1).padStart(2,'0')}</span>
+          <span>${h.title}${h.answer ? ` <strong style="color:var(--forest)">→ ${h.answer}</strong>` : ''}</span>
+        </div>`).join('')}
+    </div>`;
+}
+
+// ======================================================
+// HANDLERS
+// ======================================================
+function handleChoice(nextId, stepId, choiceLabel) {
+  const step = getStep(currentStepId);
+  history.push({ title: step.title, answer: choiceLabel });
+  answers[stepId] = choiceLabel;
+
+  if (step.phase) completedPhases.add(step.phase);
+  stepCount++;
+  currentStepId = nextId;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  render();
+}
+
+function handleContinue(nextId) {
+  const step = getStep(currentStepId);
+  history.push({ title: step.title });
+  if (step.phase) completedPhases.add(step.phase);
+  stepCount++;
+  currentStepId = nextId;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  render();
+}
+
+function toggleCheck(itemId) {
+  const li = document.getElementById(`ci-${itemId}`);
+  const cb = document.getElementById(`cb-${itemId}`);
+  li.classList.toggle('checked');
+  cb.textContent = li.classList.contains('checked') ? '✓' : '';
+
+  // Check if all boxes checked
+  const step = getStep(currentStepId);
+  const allChecked = step.items.every(item => {
+    const el = document.getElementById(`ci-${item.id}`);
+    return el && el.classList.contains('checked');
+  });
+  const btn = document.getElementById('continue-btn');
+  if (btn) btn.disabled = !allChecked;
+}
+
+function attachHandlers(step) { /* Handlers are inline */ }
+
+function goBack() {
+  if (history.length === 0) return;
+  history.pop();
+  stepCount = Math.max(0, stepCount - 1);
+
+  // Rewind to previous step
+  // Find the previous step in history by walking backwards
+  if (history.length === 0) {
+    currentStepId = 'start';
+  } else {
+    // We need to track step IDs in history for proper back navigation
+    currentStepId = historyIds[historyIds.length - 1] || 'start';
+    historyIds.pop();
+  }
+  render();
+}
+
+// Track step IDs for back navigation
+let historyIds = [];
+
+function handleChoiceWithHistory(nextId, stepId, choiceLabel) {
+  historyIds.push(currentStepId);
+  handleChoice(nextId, stepId, choiceLabel);
+}
+
+// Patch handleChoice to use historyIds
+const _origHandleChoice = handleChoice;
+window.handleChoice = function(nextId, stepId, choiceLabel) {
+  historyIds.push(currentStepId);
+  const step = getStep(currentStepId);
+  history.push({ title: step.title, answer: choiceLabel });
+  answers[stepId] = choiceLabel;
+  if (step.phase) completedPhases.add(step.phase);
+  stepCount++;
+  currentStepId = nextId;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  render();
+};
+
+window.handleContinue = function(nextId) {
+  historyIds.push(currentStepId);
+  const step = getStep(currentStepId);
+  history.push({ title: step.title });
+  if (step.phase) completedPhases.add(step.phase);
+  stepCount++;
+  currentStepId = nextId;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  render();
+};
+
+window.toggleCheck = toggleCheck;
+
+window.goBack = function() {
+  if (historyIds.length === 0) return;
+  history.pop();
+  stepCount = Math.max(0, stepCount - 1);
+  currentStepId = historyIds.pop();
+  render();
+};
+
+function restartProject() {
+  currentStepId = 'start';
+  history = [];
+  historyIds = [];
+  answers = {};
+  completedPhases = new Set();
+  stepCount = 0;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  render();
+}
+
+window.restartProject = restartProject;
+
+// ======================================================
+// INIT
+// ======================================================
+render();
+</script>
+</body>
+</html>
